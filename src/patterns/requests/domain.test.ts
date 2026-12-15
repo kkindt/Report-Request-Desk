@@ -1,4 +1,4 @@
-import { applyAction, can, visibleRequests, type Actor } from './domain';
+import { applyAction, can, visibleRequests, waitingOn, type Actor } from './domain';
 import { sampleRequests } from './sampleRequests';
 
 const viewer: Actor = { role: 'viewer', name: 'Vic Viewer (demo)' };
@@ -52,5 +52,18 @@ describe('applyAction', () => {
 
   it('refuses a step the policy does not allow, so the UI cannot skip it', () => {
     expect(() => applyAction(find('awaiting_approval'), 'approve', reviewer)).toThrow('reviewer cannot approve');
+  });
+});
+
+describe('waitingOn', () => {
+  it('finds the requests where the role can take the next step', () => {
+    const as = (role: 'requester' | 'reviewer' | 'admin' | 'viewer', name: string) => {
+      const actor = { role, name };
+      return waitingOn(actor, visibleRequests(actor, sampleRequests)).map((r) => r.status);
+    };
+    expect(new Set(as('requester', 'Avery Example (demo)'))).toEqual(new Set(['draft']));
+    expect(new Set(as('reviewer', 'Riley Sample (demo)'))).toEqual(new Set(['in_review']));
+    expect(new Set(as('admin', 'Morgan Placeholder (demo)'))).toEqual(new Set(['awaiting_approval']));
+    expect(as('viewer', 'Vic Viewer (demo)')).toEqual([]);
   });
 });

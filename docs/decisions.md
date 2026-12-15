@@ -81,3 +81,7 @@ The approval panel used to show every unavailable action as its own aria-disable
 ## 2026-12-15: Status is the second table column
 
 On a 390px screen only the first three columns fit before the table scrolls sideways. Status now comes right after the title so it stays in view, and the Requester column is left out for the Requester role, who only sees their own requests.
+
+## 2026-12-15: "Waiting on you" comes from the policy
+
+The request list shows how many requests are waiting on the current role, with a button that filters to them. `waitingOn` in `domain.ts` counts a request when the role may take a forward step on it (submit, send for approval, approve), using the same `can` check as the buttons, so the banner can never disagree with what the detail page lets the role do. Viewers have no forward steps, so they see no banner.

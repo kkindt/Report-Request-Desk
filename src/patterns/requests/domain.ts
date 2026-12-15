@@ -243,3 +243,15 @@ export const nextStepText: Record<RequestStatus, string> = {
 /** Formats an ISO day (2026-12-10) as "Dec 10, 2026", the same way on every screen. */
 export const formatDay = (iso: string) =>
   new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+/** Workflow steps that move a request forward. A request where the role may take one is waiting on that role. */
+const forwardActions: WorkflowAction[] = ['submit', 'sendForApproval', 'approve'];
+
+/**
+ * The requests waiting on this role: the ones where its next workflow step
+ * is allowed by the policy. Drafts for a Requester, requests in review for a
+ * Reviewer, requests awaiting approval for an Admin, none for a Viewer.
+ */
+export function waitingOn<T extends ReportRequest | VisibleRequest>(actor: Actor, requests: T[]): T[] {
+  return requests.filter((request) => forwardActions.some((action) => can(actor, action, request).allowed));
+}
