@@ -65,3 +65,7 @@ The 20 invented requests live in `src/patterns/requests/sampleRequests.ts`, so p
 ## 2026-12-15: TypeScript 7 for type checking, TypeScript 6 beside it for Storybook
 
 TypeScript 7 does not ship the compiler API that Storybook uses to read component props for Controls and the docs args table. Following Storybook’s own instructions, `package.json` installs TypeScript 7 as `@typescript/native` (which provides `tsc`) and TypeScript 6 as `typescript` (which Storybook reads). Remove the alias when Storybook supports TypeScript 7 directly.
+
+## 2026-12-15: Query logic lives in pure functions
+
+Search, the status filter, sorting and paging moved out of `RequestList` and `RequestTable` into `src/patterns/requests/query.ts`, so they can be unit tested without rendering. Behaviour did not change: search matches title, ID or requester, ignoring case; numbers sort numerically and everything else with `localeCompare`; a page past the end is clamped. `visibleRequests` still runs first, so a filter can only narrow what a role may see. `DataTable` keeps its own comparison because components must not import from patterns.

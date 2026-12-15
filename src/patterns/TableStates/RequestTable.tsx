@@ -7,6 +7,7 @@ import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { Pagination } from '../../components/Pagination/Pagination';
 import { StatusBadge } from '../../components/StatusBadge/StatusBadge';
 import { branchOptions, statusMeta, type VisibleRequest } from '../requests/domain';
+import { pageOf, sortRows } from '../requests/query';
 
 export type TableState = 'ready' | 'loading' | 'error';
 
@@ -52,11 +53,9 @@ export function RequestTable({
 }: RequestTableProps) {
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<SortState | null>({ columnId: 'updated', direction: 'descending' });
-  const pageCount = Math.max(1, Math.ceil(requests.length / pageSize));
+
   const showInternal = requests.some((r) => r.estimatedHours !== undefined);
 
-  // Filters can shrink the list under the current page; clamp instead of syncing state.
-  const currentPage = Math.min(page, pageCount);
 
   if (state === 'error') {
     return (
@@ -119,16 +118,9 @@ export function RequestTable({
 
   // Sort the full list before paging, so page 2 continues page 1.
   const sortColumn = columns.find((c) => c.id === sort?.columnId);
-  const sorted =
-    sort && sortColumn?.sortValue
-      ? [...requests].sort((a, b) => {
-          const av = sortColumn.sortValue!(a);
-          const bv = sortColumn.sortValue!(b);
-          const result = typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av).localeCompare(String(bv));
-          return sort.direction === 'ascending' ? result : -result;
-        })
-      : requests;
-  const pageRows = sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const sorted = sort && sortColumn?.sortValue ? sortRows(requests, sortColumn.sortValue, sort.direction) : requests;
+  // Filters can shrink the list under the current page; pageOf clamps instead of syncing state.
+  const { rows: pageRows, page: currentPage, pageCount } = pageOf(sorted, page, pageSize);
 
   const empty = noAccess ? (
     <EmptyState kind="no-permission" title="Your role can’t see any requests">

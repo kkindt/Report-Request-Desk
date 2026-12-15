@@ -6,7 +6,8 @@ import { Select } from '../../components/Select/Select';
 import { TextField } from '../../components/TextField/TextField';
 import { FilterBar } from '../../patterns/FilterBar/FilterBar';
 import { RequestTable, type TableState } from '../../patterns/TableStates/RequestTable';
-import { can, roleInfo, statusMeta, statusOrder, visibleRequests, type Actor, type ReportRequest } from '../../patterns/requests/domain';
+import { can, roleInfo, statusMeta, statusOrder, visibleRequests, type Actor, type ReportRequest, type RequestStatus } from '../../patterns/requests/domain';
+import { filterRequests, hasActiveFilters, type RequestFilters } from '../../patterns/requests/query';
 
 interface Props {
   requests: ReportRequest[];
@@ -22,16 +23,10 @@ export function RequestList({ requests, actor, onOpen, onCreate }: Props) {
 
   // Data a role must not see is removed here, before anything renders.
   const visible = useMemo(() => visibleRequests(actor, requests), [actor, requests]);
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return visible.filter(
-      (r) =>
-        (!status || r.status === status) &&
-        (!q || r.title.toLowerCase().includes(q) || r.id.toLowerCase().includes(q) || r.requester.toLowerCase().includes(q)),
-    );
-  }, [visible, query, status]);
+  const filters: RequestFilters = { query, status: status as RequestStatus | '' };
+  const filtered = useMemo(() => filterRequests(visible, { query, status: status as RequestStatus | '' }), [visible, query, status]);
 
-  const active = Boolean(query || status);
+  const active = hasActiveFilters(filters);
   const createDecision = can(actor, 'create');
 
   function clear() {
