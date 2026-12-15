@@ -6,7 +6,7 @@ import { DataTable, type Column, type SortState } from '../../components/DataTab
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { Pagination } from '../../components/Pagination/Pagination';
 import { StatusBadge } from '../../components/StatusBadge/StatusBadge';
-import { branchOptions, statusMeta, type VisibleRequest } from '../requests/domain';
+import { branchOptions, formatDay, statusMeta, type VisibleRequest } from '../requests/domain';
 import { pageOf, sortRows } from '../requests/query';
 
 export type TableState = 'ready' | 'loading' | 'error';
@@ -20,6 +20,8 @@ export interface RequestTableProps {
   onClearFilters?: () => void;
   /** Shown in the "nothing yet" state, such as a "Create a request" button. */
   emptyAction?: ReactNode;
+  /** Leaves out the Requester column, for a role that only sees its own requests. */
+  hideRequester?: boolean;
   /** Opens a request. Rendered as a link-style button in the title cell. */
   onOpen?: (id: string) => void;
   /** Shown when the role has no access to any rows. */
@@ -30,8 +32,6 @@ export interface RequestTableProps {
 
 const branchLabel = (value: string) => branchOptions.find((b) => b.value === value)?.label ?? value;
 
-const formatDate = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 /**
  * The request table with all of its states: loading, error with retry,
@@ -50,6 +50,7 @@ export function RequestTable({
   noAccess,
   pageSize = 8,
   caption = 'Report requests',
+  hideRequester = false,
 }: RequestTableProps) {
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<SortState | null>({ columnId: 'updated', direction: 'descending' });
@@ -87,10 +88,9 @@ export function RequestTable({
           <span className="ui-request-cell__id">{r.id}</span>
         </span>
       ),
-      footer: showInternal ? 'Total' : undefined,
+      footer: showInternal ? `Total estimate, all ${requests.length} ${requests.length === 1 ? 'request' : 'requests'}` : undefined,
     },
-    { id: 'requester', header: 'Requester', sortValue: (r) => r.requester, cell: (r) => r.requester },
-    { id: 'branch', header: 'Branch', sortValue: (r) => branchLabel(r.branch), cell: (r) => branchLabel(r.branch) },
+    // Status comes right after the title so it stays in view on narrow screens.
     {
       id: 'status',
       header: 'Status',
@@ -101,8 +101,13 @@ export function RequestTable({
         </StatusBadge>
       ),
     },
-    { id: 'updated', header: 'Last updated', sortValue: (r) => r.updatedOn, cell: (r) => formatDate(r.updatedOn) },
+    { id: 'branch', header: 'Branch', sortValue: (r) => branchLabel(r.branch), cell: (r) => branchLabel(r.branch) },
+    { id: 'updated', header: 'Last updated', sortValue: (r) => r.updatedOn, cell: (r) => formatDay(r.updatedOn) },
   ];
+
+  if (!hideRequester) {
+    columns.splice(2, 0, { id: 'requester', header: 'Requester', sortValue: (r) => r.requester, cell: (r) => r.requester });
+  }
 
   if (showInternal) {
     columns.push({

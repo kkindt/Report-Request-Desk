@@ -34,3 +34,21 @@
   color: var(--text-muted);
   margin: 0;
 }
+
+/* Unavailable actions, grouped by reason. They come after what the role can do. */
+.ui-approval__locked {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--border);
+}
+
+.ui-approval__locked-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ui-approval__locked .ui-button__reason {
+  display: flex;
+  margin: var(--space-2) 0 0;
+}

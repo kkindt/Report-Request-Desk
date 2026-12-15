@@ -13,6 +13,8 @@
 .ui-filter-bar__controls {
   display: flex;
   flex-wrap: wrap;
+  /* Fields with a hint are taller; aligning to the end keeps the inputs on one line. */
+  align-items: flex-end;
   gap: var(--space-2) var(--space-4);
   flex: 1 1 auto;
 }

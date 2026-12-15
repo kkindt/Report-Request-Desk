@@ -239,3 +239,7 @@ export const nextStepText: Record<RequestStatus, string> = {
   approved: 'Nothing left to do. The report can be built.',
   rejected: 'Nothing left to do. The requester can start a new request.',
 };
+
+/** Formats an ISO day (2026-12-10) as "Dec 10, 2026", the same way on every screen. */
+export const formatDay = (iso: string) =>
+  new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });

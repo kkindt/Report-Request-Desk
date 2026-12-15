@@ -36,3 +36,21 @@ describe('ApprovalFlow', () => {
     expect(onAction).toHaveBeenCalledWith('reject', 'Duplicate');
   });
 });
+
+describe('ApprovalFlow outcomes and locked actions', () => {
+  it('shows a rejected request as rejected, not as all done', () => {
+    const rejected = sampleRequests.find((r) => r.status === 'rejected')!;
+    const actor: Actor = { role: 'admin', name: 'Morgan Placeholder (demo)' };
+    render(<ApprovalFlow request={visibleRequests(actor, [rejected])[0]} actor={actor} onAction={vi.fn()} />);
+    const steps = screen.getAllByRole('listitem');
+    expect(steps[3]).toHaveTextContent('DecisionRejected');
+  });
+
+  it('gives locked actions that share a reason one reason line', () => {
+    setup({ role: 'reviewer', name: 'Riley Sample (demo)' });
+    const approve = screen.getByRole('button', { name: 'Approve request' });
+    const reject = screen.getByRole('button', { name: 'Reject request' });
+    expect(approve.getAttribute('aria-describedby')).toBe(reject.getAttribute('aria-describedby'));
+    expect(screen.getAllByText(/Only an Admin can approve or reject/)).toHaveLength(1);
+  });
+});

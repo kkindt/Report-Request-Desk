@@ -4,8 +4,8 @@ A small, documented React component library with Storybook, written usage patter
 
 **Built to WCAG 2.2 AA and checked as listed in the [accessibility statement](docs/accessibility-statement.md). Not yet tested with assistive technology.** All data is invented.
 
-- Demo app: _add the Vercel URL here after the first deploy_
-- Storybook: _the same URL plus `/storybook/`_
+- Demo app: [report-request-desk.vercel.app](https://report-request-desk.vercel.app/)
+- Storybook: [report-request-desk.vercel.app/storybook/](https://report-request-desk.vercel.app/storybook/)
 
 ![The request detail page as a Reviewer: request details on the left, and the approval panel on the right with “Send for approval” available and “Approve request” shown as unavailable with the reason “Only an Admin can approve or reject.”](docs/images/demo-detail-reviewer.png)
 

@@ -1,7 +1,6 @@
 import { useId, useState } from 'react';
 import { Button, type ButtonVariant } from '../../components/Button/Button';
 import { Dialog } from '../../components/Dialog/Dialog';
-import { PermissionGate } from '../../components/PermissionGate/PermissionGate';
 import { StatusBadge } from '../../components/StatusBadge/StatusBadge';
 import { Stepper } from '../../components/Stepper/Stepper';
 import { TextArea } from '../../components/TextField/TextField';
@@ -14,6 +13,7 @@ import {
   type VisibleRequest,
   type WorkflowAction,
 } from '../requests/domain';
+import { LockIcon } from '../../lib/icons';
 import './ApprovalFlow.css';
 
 export interface ApprovalFlowProps {
@@ -25,11 +25,16 @@ export interface ApprovalFlowProps {
   title?: string;
 }
 
-const stages = [
+const stagesFor = (status: VisibleRequest['status']) => [
   { id: 'draft', label: 'Draft' },
   { id: 'in_review', label: 'Review' },
   { id: 'awaiting_approval', label: 'Approval' },
-  { id: 'decided', label: 'Decision' },
+  {
+    id: 'decided',
+    label: 'Decision',
+    // Say how the request ended, so a rejection never reads as a success.
+    outcome: status === 'rejected' ? { text: 'Rejected', negative: true } : status === 'approved' ? { text: 'Approved' } : undefined,
+  },
 ];
 
 const stageIndex = (status: VisibleRequest['status']) =>
@@ -63,10 +68,17 @@ export function ApprovalFlow({ request, actor, onAction, title = 'Approval' }: A
   const [note, setNote] = useState('');
   const [noteError, setNoteError] = useState<string>();
   const meta = statusMeta[request.status];
-  const visible = order.filter(({ action }) => {
-    const decision = can(actor, action, request);
-    return decision.allowed || decision.mode === 'explain';
-  });
+  const decisions = order.map((item) => ({ ...item, decision: can(actor, item.action, request) }));
+  const allowed = decisions.filter((d) => d.decision.allowed);
+  // Locked actions that share a reason are shown together with that reason
+  // once, so a role with nothing to do doesn't face a wall of repeated text.
+  const locked: Array<{ reason: string; actions: WorkflowAction[] }> = [];
+  for (const { action, decision } of decisions) {
+    if (decision.allowed || decision.mode !== 'explain') continue;
+    const group = locked.find((g) => g.reason === decision.reason);
+    if (group) group.actions.push(action);
+    else locked.push({ reason: decision.reason, actions: [action] });
+  }
 
   function open(action: WorkflowAction) {
     setPending(action);
@@ -98,24 +110,38 @@ export function ApprovalFlow({ request, actor, onAction, title = 'Approval' }: A
         <h2 id={headingId} className="ui-approval__title">{title}</h2>
         <StatusBadge tone={meta.tone} icon={meta.icon}>{meta.label}</StatusBadge>
       </div>
-      <Stepper steps={stages} currentIndex={stageIndex(request.status)} label={`${title} progress`} />
+      <Stepper steps={stagesFor(request.status)} currentIndex={stageIndex(request.status)} label={`${title} progress`} />
       <p className="ui-approval__next">
         <strong>Next step: </strong>
         {nextStepText[request.status]}
       </p>
-      {visible.length > 0 ? (
+      {allowed.length > 0 && (
         <div className="ui-approval__actions">
-          {visible.map(({ action, variant }) => (
-            <PermissionGate key={action} decision={can(actor, action, request)}>
-              <Button variant={variant} onClick={() => open(action)}>
-                {actionLabels[action].button}
-              </Button>
-            </PermissionGate>
+          {allowed.map(({ action, variant }) => (
+            <Button key={action} variant={variant} onClick={() => open(action)}>
+              {actionLabels[action].button}
+            </Button>
           ))}
         </div>
-      ) : (
-        <p className="ui-approval__none">There is nothing for your role to do on this request.</p>
       )}
+      {allowed.length === 0 && (
+        <p className="ui-approval__none">There is nothing for your role to do on this request right now.</p>
+      )}
+      {locked.map((group, index) => (
+        <div key={group.reason} className="ui-approval__locked">
+          <div className="ui-approval__locked-actions">
+            {group.actions.map((action) => (
+              <Button key={action} aria-disabled aria-describedby={`${headingId}-locked-${index}`}>
+                {actionLabels[action].button}
+              </Button>
+            ))}
+          </div>
+          <p id={`${headingId}-locked-${index}`} className="ui-button__reason">
+            <LockIcon size={16} />
+            {group.reason}
+          </p>
+        </div>
+      ))}
 
       <Dialog
         open={pending !== null}

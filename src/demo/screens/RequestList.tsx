@@ -69,6 +69,7 @@ export function RequestList({ requests, actor, onOpen, onCreate }: Props) {
           onRetry={() => setSimulated('ready')}
           onClearFilters={clear}
           emptyAction={createDecision.allowed ? <Button variant="primary" onClick={onCreate}>Create a request</Button> : undefined}
+          hideRequester={actor.role === 'requester'}
           caption={`Requests you can see as ${roleInfo(actor.role).label}`}
         />
       </div>
