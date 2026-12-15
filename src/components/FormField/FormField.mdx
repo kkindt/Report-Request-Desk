@@ -1,0 +1,41 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './FormField.stories';
+
+<Meta of={S} />
+
+# FormField
+
+Lays out one labelled control with its hint and error and ties them together with ids. TextField, TextArea and Select are built on it; use it directly only for a control the library does not have.
+
+<Canvas />
+
+## When to use
+
+- To wrap a custom single control so it gets the same label, hint and error wiring as the rest of the form.
+
+## When not to use
+
+- For a group of checkboxes or radios. Use CheckboxGroup or RadioGroup, which use a fieldset.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Moves to the control. The label, hint and error are not focusable. |
+
+## Accessibility notes
+
+- The `<label for>` names the control. Clicking the label focuses it.
+- Hint and error ids go into `aria-describedby` in that order; `aria-invalid` is set only when there is an error.
+- The error starts with a hidden “Error:” and an icon, so it does not rely on red (WCAG 1.4.1).
+- “(required)” and “(optional)” are written out in words.
+
+## Why we built it this way
+
+One component owns the wiring so every field in every form gets it right. The render-prop API hands the ids to the control instead of guessing at its markup.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

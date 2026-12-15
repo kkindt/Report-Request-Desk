@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# Report Request Desk component library
+
+A small, documented React component library: the 15 components in the project brief, 5 patterns, and one demo app with role-based permissions. It is built to WCAG 2.2 AA and checked as listed in the [accessibility statement](?path=/docs/docs-accessibility-statement--docs). It has not been tested with assistive technology yet.
+
+All data in the examples and the demo is invented.
+
+## Where to start
+
+- **Docs / Foundations**: tokens, color roles, contrast, focus and targets.
+- **Components**: each page has when to use it, when not to, a keyboard table, accessibility notes, why it is built this way, and live props.
+- **Patterns**: filter bar, form with error summary, approval workflow, permission-aware screens, and table states.
+- **Demo app**: the <a href="/" target="_top">Report Request Desk</a> itself. A Requester asks for a report, a Reviewer checks it, an Admin approves it.
+
+## Use the toolbar
+
+- **Theme** switches light and dark.
+- **Accessibility** (the panel at the bottom) runs axe on the current story.
+- **Viewport** has 320 px, 390 px, 768 px and 1280 px presets.
+
+## What is not here, on purpose
+
+Combobox, date picker, drag and drop, rich text, and data grids with cell editing are left out. They are the hardest controls to make accessible, and a half-working one hurts more than leaving it out. A production system would likely wrap a library such as React Aria for these.

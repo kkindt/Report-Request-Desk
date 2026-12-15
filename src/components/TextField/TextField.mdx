@@ -1,0 +1,43 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './TextField.stories';
+
+<Meta of={S} />
+
+# TextField and TextArea
+
+Single-line and multi-line text inputs with a label, an optional hint, and an error.
+
+<Canvas />
+
+## When to use
+
+- For free text: titles, descriptions, notes.
+- TextArea when the answer is more than a line.
+
+## When not to use
+
+- For dates. The native date input varies too much between browsers and screen readers, and a custom date picker is out of scope. Use a Select with sensible ranges.
+- For choosing from a short known list. Use Select or RadioGroup.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Moves into and out of the field. |
+| Typing | Enters text. Values are never cleared by a failed submit. |
+
+## Accessibility notes
+
+- Built on FormField, so label, hint and error are tied to the input.
+- Inputs have a 1 px border at 3:1 or more against the panel, and 2 px in the error color when invalid.
+- Set `autoComplete` where a value is personal data (WCAG 1.3.5).
+
+## Why we built it this way
+
+Two small components that share one field wrapper are easier to read than one component with a `multiline` switch.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

@@ -1,0 +1,44 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './Select.stories';
+
+<Meta of={S} />
+
+# Select
+
+A native `<select>` styled with tokens.
+
+<Canvas />
+
+## When to use
+
+- For one choice from roughly 5 to 15 options.
+- For filters, where the choice applies at once.
+
+## When not to use
+
+- For two or three options that fit on screen. Use RadioGroup so every option is visible.
+- For searching a long list. A combobox is out of scope because it is hard to make accessible; the docs say so.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Moves to the select. |
+| Arrow keys | Change the option (browser behavior). |
+| Alt + Down, or Space | Opens the list on most browsers. |
+
+## Accessibility notes
+
+- The native element is kept on purpose: its keyboard and screen reader behavior is better than a hand-built listbox.
+- Only the closed box is styled. The open list is the browser’s own.
+- The chevron is drawn with CSS borders; in forced colors the native arrow comes back.
+
+## Why we built it this way
+
+A custom listbox is a common source of accessibility bugs. Styling the native select gives most of the look with none of the risk.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

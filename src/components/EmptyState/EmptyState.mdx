@@ -1,0 +1,40 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './EmptyState.stories';
+
+<Meta of={S} />
+
+# EmptyState
+
+A message for when there is nothing to show: nothing yet, no results, no permission, or an error.
+
+<Canvas />
+
+## When to use
+
+- In place of a table or list with no rows.
+- On a page the current role can’t open.
+
+## When not to use
+
+- For a loading state. Use the table’s loading row.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Reaches the action, if there is one. |
+
+## Accessibility notes
+
+- The title is a real heading at the level you choose, so it fits the page outline.
+- Copy says what happened and what to do next, and offers the next step as a button.
+
+## Why we built it this way
+
+An empty table with no explanation reads as broken. One sentence and one button turn it into a next step.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

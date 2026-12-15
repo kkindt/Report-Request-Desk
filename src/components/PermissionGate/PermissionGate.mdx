@@ -1,0 +1,40 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './PermissionGate.stories';
+
+<Meta of={S} />
+
+# PermissionGate
+
+Applies a permission decision to an action or a piece of data, in one of two modes.
+
+<Canvas />
+
+## When to use
+
+- Around any action or section that depends on the user’s role.
+
+## When not to use
+
+- As the only protection. The data must be shaped before it reaches the page, and actions must be checked again where they run.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | In explain mode the action stays focusable, so its reason can be reached. |
+
+## Accessibility notes
+
+- Hide mode renders nothing: data a role must not see is not in the page at all.
+- Explain mode passes `disabledReason` to the child, which becomes `aria-disabled`, shows the reason, and links it with `aria-describedby`.
+- Decisions come from `lib/permissions.ts`, so every screen uses the same rules.
+
+## Why we built it this way
+
+A silent disabled button tells a keyboard or screen reader user nothing, and a hidden one tells nobody anything. Two explicit modes make the team choose on purpose for each action.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

@@ -1,0 +1,43 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './ApprovalFlow.stories';
+
+<Meta of={S} />
+
+# Approval workflow
+
+Draft, submit, review, approve or reject: where a request is, who acts next, and the actions the current role can see.
+
+<Canvas />
+
+## When to use
+
+- On the detail page of anything that needs sign-off.
+
+## When not to use
+
+- For flows with branching or parallel approvals. This pattern is one line.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Moves through the actions, including unavailable ones with their reasons. |
+| Enter or Space | Opens a confirmation dialog. |
+| Escape in the dialog | Cancels. |
+
+## Accessibility notes
+
+- Progress uses the Stepper read-only, with “Next step” written out.
+- Actions a role should know about are shown with the reason; others are removed.
+- Reject and Return require a note; the dialog shows an inline error if it is empty.
+- The parent shows a toast when the action is done.
+
+## Why we built it this way
+
+The workflow is the memorable part of the demo, so it is the one place that is busy. Everything else stays quiet.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

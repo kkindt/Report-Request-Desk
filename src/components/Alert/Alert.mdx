@@ -1,0 +1,41 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './Alert.stories';
+
+<Meta of={S} />
+
+# Alert
+
+A banner inside the page for information, success, warning or error.
+
+<Canvas />
+
+## When to use
+
+- For a message about the whole page or section that should stay until it is resolved.
+
+## When not to use
+
+- For a short confirmation after an action. Use Toast.
+- For a field error. Use the field’s own error.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Reaches any action or the dismiss button inside it. |
+
+## Accessibility notes
+
+- Only errors use `role="alert"`, so routine information does not interrupt.
+- Every tone pairs an icon with a hidden prefix (“Warning:”) and visible text.
+- Tone text and backgrounds are checked by the token contrast test in both themes.
+
+## Why we built it this way
+
+An `alert` role on every banner makes screen readers interrupt for things that are not urgent. Reserving it for errors keeps the interruption meaningful.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

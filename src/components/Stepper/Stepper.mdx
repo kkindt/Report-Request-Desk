@@ -1,0 +1,44 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './Stepper.stories';
+
+<Meta of={S} />
+
+# Stepper
+
+Shows where the user is in a multi-step flow, and lets them go back to a finished step.
+
+<Canvas />
+
+## When to use
+
+- For a form split into a few steps.
+- Read-only, to show where a record is in a workflow.
+
+## When not to use
+
+- For more than about five steps.
+- As tabs. Steps are a sequence.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Moves to each finished step that can be revisited. |
+| Enter or Space | Goes back to that step. |
+
+## Accessibility notes
+
+- An ordered list in a labelled `<nav>`. The current step has `aria-current="step"`.
+- Each step says Done, Current step or Not started in words.
+- “Step 2 of 3” is written above the list.
+- Upcoming steps are never links, so users can’t skip validation.
+
+## Why we built it this way
+
+Keeping values between steps is not the Stepper’s job: the form holds one state object for every step (see the form pattern). The Stepper only shows and moves position.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

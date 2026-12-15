@@ -1,0 +1,88 @@
+.ui-stepper {
+  margin-bottom: var(--space-5);
+}
+
+.ui-stepper__summary {
+  margin-bottom: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.ui-stepper__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-stepper__step {
+  flex: 1 1 10rem;
+}
+
+.ui-stepper__button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--target-comfortable);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-top: 4px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+button.ui-stepper__button {
+  cursor: pointer;
+}
+
+button.ui-stepper__button:hover {
+  background: var(--surface-neutral);
+}
+
+.ui-stepper__step--done .ui-stepper__button {
+  border-top-color: var(--accent);
+}
+
+.ui-stepper__step--current .ui-stepper__button {
+  border-color: var(--accent);
+  border-top-color: var(--accent);
+  background: var(--surface-selected);
+}
+
+.ui-stepper__marker {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  font-weight: var(--weight-bold);
+  font-size: var(--text-sm);
+}
+
+.ui-stepper__step--done .ui-stepper__marker,
+.ui-stepper__step--current .ui-stepper__marker {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.ui-stepper__text {
+  display: grid;
+}
+
+.ui-stepper__label {
+  font-weight: var(--weight-medium);
+}
+
+.ui-stepper__status {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}

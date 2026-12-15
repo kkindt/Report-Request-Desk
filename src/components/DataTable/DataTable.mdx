@@ -1,0 +1,46 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './DataTable.stories';
+
+<Meta of={S} />
+
+# DataTable
+
+A native table with a caption, sortable columns, optional row selection, a totals row and row actions.
+
+<Canvas />
+
+## When to use
+
+- For records people compare across columns.
+
+## When not to use
+
+- For layout.
+- For editing cells. Editable grids are out of scope.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Moves into the scroll region, then to each sort button, checkbox and row action. |
+| Enter or Space on a header | Sorts by that column; again reverses it. |
+| Space on a checkbox | Selects the row. The header box selects all. |
+| Arrow keys in the region | Scroll it when the table is wider than the screen. |
+
+## Accessibility notes
+
+- `<caption>` names the table and the scroll region around it.
+- Headers use `scope`; the naming column can render as row headers.
+- Sortable headers hold a button and carry `aria-sort`; the change is also announced.
+- Row checkboxes are named “Select …” from the row; the header box can be indeterminate.
+- The scroll region is focusable so keyboard users can scroll it (WCAG 2.1.1, 1.4.10).
+
+## Why we built it this way
+
+The brief’s Project 1 table proved the idea; this rebuilds it generically. Native table semantics do most of the work, and the few additions are the ones screen reader users rely on.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

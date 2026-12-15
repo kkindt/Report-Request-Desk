@@ -1,0 +1,42 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './Pagination.stories';
+
+<Meta of={S} />
+
+# Pagination
+
+Page controls for a long table.
+
+<Canvas />
+
+## When to use
+
+- When a table has more rows than fit comfortably, usually more than 10 to 25.
+
+## When not to use
+
+- For fewer than two pages. It renders nothing.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Moves through Previous, the page buttons and Next. |
+| Enter or Space | Goes to that page. |
+
+## Accessibility notes
+
+- A `<nav>` with its own label, so more than one can sit on a page.
+- The current page has `aria-current="page"` and a filled style; page buttons have hidden “Page” text.
+- Previous and Next are `disabled` at the ends, since there is nothing to explain.
+- Every control is at least 44 px, above the 24 px minimum.
+
+## Why we built it this way
+
+Buttons, not links, because the demo pages a client-side list. Long ranges collapse to first, last and neighbours so the control never wraps badly.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

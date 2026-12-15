@@ -1,0 +1,36 @@
+.ui-request-cell {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.ui-request-cell__id {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  font-family: var(--font-mono);
+}
+
+.ui-link-button {
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.ui-link-button:hover {
+  color: var(--accent-hover);
+  text-decoration-thickness: 2px;
+}
+
+.ui-request-table__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
+}

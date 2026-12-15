@@ -1,0 +1,42 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './RadioGroup.stories';
+
+<Meta of={S} />
+
+# RadioGroup
+
+A set of radio buttons in a fieldset, with a legend, optional hint and error.
+
+<Canvas />
+
+## When to use
+
+- When the user must pick exactly one of a few options and should see them all.
+
+## When not to use
+
+- For more than about seven options. Use Select.
+- For several choices at once. Use CheckboxGroup.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Moves into the group (to the checked radio, or the first) and then out of it. |
+| Arrow keys | Move to and select the next or previous radio. |
+
+## Accessibility notes
+
+- Native radios that share a name already give one tab stop and arrow keys, so no roving tabindex is added by hand.
+- Group, hint and error work the same way as CheckboxGroup.
+- `aria-invalid` is not set on each radio, because ARIA does not support it there; the error is on the fieldset.
+
+## Why we built it this way
+
+The brief asks for arrow keys on radios. The browser already provides them; adding a script would only add bugs.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

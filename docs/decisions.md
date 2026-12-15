@@ -1,0 +1,67 @@
+# Decisions log
+
+Each entry records a choice, the date, and why. When a choice changes, add a new entry rather than editing the old one.
+
+## 2026-12-15: Native HTML first
+
+`button`, `select`, `fieldset`, `dialog`, `details` and `table` come with keyboard behavior and screen reader support that a hand-built widget has to rebuild. A custom role is added only where no native element does the job: Tabs, and `aria-current="step"` on the Stepper. The most common accessibility bugs come from replacing a native element with a `div`.
+
+## 2026-12-15: Build by hand, don’t wrap a headless library
+
+Radix or React Aria would be the faster route in production, and a production system might well wrap React Aria. For this library, hand-built components show the focus management, roving tabindex and live regions directly, and there is no dependency to explain. No CSS framework, headless UI library or state library.
+
+## 2026-12-15: Two-layer semantic tokens
+
+Raw values feed named roles; components use only roles; light and dark are two sets of role values. A component never branches on theme, and a design change happens in one place.
+
+## 2026-12-15: Contrast is a test
+
+`contrast.test.ts` fails the build if a text pair is below 4.5:1 or a control boundary or focus ring is below 3:1, in either theme. Status colors always pair with an icon and a label. Hairline panel borders are decorative and exempt; control borders use `--border-strong`.
+
+## 2026-12-15: Permissions have two modes
+
+Data a role must not see is removed before it renders: rows are filtered and internal fields are deleted from the objects (`visibleRequests`, `redact`). An action a role can’t take but should know exists is shown as `aria-disabled` with the reason visible and linked through `aria-describedby`, and is still blocked in code. A real `disabled` is used only when there is nothing to explain (Pagination at the ends). `applyAction` checks the policy again and throws, so the UI can’t skip it.
+
+## 2026-12-15: Forms fail loudly and kindly
+
+A failed submit moves focus to an error summary that links to each field; each field shows its own message; entered values survive a failed submit and moving between steps. Validation runs on submit or Continue, not while typing.
+
+## 2026-12-15: Keep the native select and native radios
+
+Select stays a native `<select>`, styled only when closed. RadioGroup relies on the browser’s own arrow-key behavior for radios that share a name, instead of adding a roving tabindex by hand. Both are better supported than anything hand-built.
+
+## 2026-12-15: ErrorSummary is a named section, not an alert
+
+It takes focus when it appears, which already causes it to be read. Adding `role="alert"` as well would read it twice on some screen readers.
+
+## 2026-12-15: The results count waits for a pause
+
+The visible count in the filter bar updates at once. The live-region copy changes only after 500 ms without typing, so a screen reader is not interrupted on every key press.
+
+## 2026-12-15: `form role="search"` instead of `<search>`
+
+The newer `<search>` element is not yet mapped to the search landmark by every screen reader and test tool. A form with `role="search"` is.
+
+## 2026-12-15: Sticky header only on large screens
+
+On small screens and at high zoom a sticky header covers a large part of the view and can hide focused elements. It is sticky only at 1024 by 640 px and up.
+
+## 2026-12-15: The page heading takes focus after navigation
+
+The demo is a single-page app. After a route change, focus moves to the new page’s `h1` (with `tabIndex={-1}` and no focus ring), so reading and tabbing start at the new content.
+
+## 2026-12-15: Component count
+
+The brief caps the library at about 15 components and lists them in 15 rows. Three rows name two components each (TextField and TextArea, CheckboxGroup and RadioGroup, FormField and ErrorSummary). Those become 17 folders, because TextArea shares the TextField folder and the others get their own. Nothing was added beyond the brief’s list.
+
+## 2026-12-15: Hosting
+
+The demo app is the Vercel site root, and Storybook is built into `dist/storybook` so it is served at `/storybook/` from the same deploy. One project, one build command, one URL to share.
+
+## 2026-12-15: Demo data is shared by patterns and the demo
+
+The 20 invented requests live in `src/patterns/requests/sampleRequests.ts`, so pattern examples and the demo use the same records without the patterns layer importing the demo.
+
+## 2026-12-15: TypeScript 7 for type checking, TypeScript 6 beside it for Storybook
+
+TypeScript 7 does not ship the compiler API that Storybook uses to read component props for Controls and the docs args table. Following Storybook’s own instructions, `package.json` installs TypeScript 7 as `@typescript/native` (which provides `tsc`) and TypeScript 6 as `typescript` (which Storybook reads). Remove the alias when Storybook supports TypeScript 7 directly.

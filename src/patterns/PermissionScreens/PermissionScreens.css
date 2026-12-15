@@ -1,0 +1,24 @@
+.ui-matrix__cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.ui-matrix__cell--allowed {
+  color: var(--success);
+  font-weight: var(--weight-medium);
+}
+
+.ui-matrix__cell--explain {
+  color: var(--text-muted);
+}
+
+.ui-matrix__cell--hidden {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.ui-role-switcher {
+  margin-bottom: 0;
+}

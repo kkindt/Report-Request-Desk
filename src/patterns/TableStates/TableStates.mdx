@@ -1,0 +1,41 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './TableStates.stories';
+
+<Meta of={S} />
+
+# Table states
+
+Empty, loading and error states for the request table, plus no results and no permission.
+
+<Canvas />
+
+## When to use
+
+- Any table that loads data or can be filtered.
+
+## When not to use
+
+- There is no case where a table should skip these states.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Reaches Try again, Clear filters or the create action in each state. |
+
+## Accessibility notes
+
+- Loading uses a single row with `aria-busy` on the table.
+- Errors use an Alert with `role="alert"` and a retry button, and say nothing was lost.
+- Each empty kind says what happened and what to do next.
+- Columns follow the data: if the role’s rows carry no estimate, the column and total are not drawn.
+
+## Why we built it this way
+
+Each state answers the question a person has at that moment: is it working, did it fail, is there nothing, or am I not allowed.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

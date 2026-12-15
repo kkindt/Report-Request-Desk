@@ -1,0 +1,41 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './FilterBar.stories';
+
+<Meta of={S} />
+
+# Filter bar
+
+Filters that apply as you type, with a live results count.
+
+<Canvas />
+
+## When to use
+
+- Above a table or list of more than about ten items.
+
+## When not to use
+
+- When filtering needs a server round trip per change. Add an Apply button instead.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Moves through the filters and Clear filters. |
+| Enter | Does nothing harmful: the form never reloads the page. |
+
+## Accessibility notes
+
+- A `<form role="search">` with its own label.
+- The visible count updates at once. A hidden `role="status"` copy waits for a half-second pause before it changes, so a screen reader is not interrupted on every key.
+- Clear filters appears only when something is set, and returns focus to the search box.
+
+## Why we built it this way
+
+Results that change silently are invisible to a screen reader user. A debounced status message is the smallest fix that does not get noisy.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

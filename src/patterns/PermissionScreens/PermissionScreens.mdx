@@ -1,0 +1,40 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './PermissionScreens.stories';
+
+<Meta of={S} />
+
+# Permission-aware screens
+
+What a Viewer, Requester, Reviewer and Admin see, and a table of who can do what that is generated from the policy.
+
+<Canvas />
+
+## When to use
+
+- When one screen serves several roles.
+
+## When not to use
+
+- As a security boundary on its own. A real app checks on the server too.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | The role switcher is a native select. |
+
+## Accessibility notes
+
+- Data is shaped by role before it renders: rows are filtered and internal fields are removed from the objects.
+- The role switcher stands in for sign-in. There is no login, so WCAG 3.3.8 does not apply.
+- Role changes are announced through the live region helper.
+
+## Why we built it this way
+
+Permissions that only hide buttons leak data. Shaping the data first, then gating actions in two explicit modes, is the rule carried over from Project 1.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

@@ -1,0 +1,40 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './StatusBadge.stories';
+
+<Meta of={S} />
+
+# StatusBadge
+
+A small label with an icon for a request status: Draft, In review, Awaiting approval, Approved, Rejected.
+
+<Canvas />
+
+## When to use
+
+- To show the state of a record in a table or header.
+
+## When not to use
+
+- As a button or a filter. It is not interactive.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| — | Not focusable. |
+
+## Accessibility notes
+
+- Icon plus text label, never color alone (WCAG 1.4.1).
+- Each tone’s text passes 4.5:1 on its tinted background in both themes, checked by the token test.
+- The icon is `aria-hidden`; the text is the name.
+
+## Why we built it this way
+
+Status is the one place in this app where color carries meaning, so the label and icon carry it too.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

@@ -1,0 +1,56 @@
+import { applyAction, can, visibleRequests, type Actor } from './domain';
+import { sampleRequests } from './sampleRequests';
+
+const viewer: Actor = { role: 'viewer', name: 'Vic Viewer (demo)' };
+const requester: Actor = { role: 'requester', name: 'Avery Example (demo)' };
+const reviewer: Actor = { role: 'reviewer', name: 'Riley Sample (demo)' };
+const admin: Actor = { role: 'admin', name: 'Morgan Placeholder (demo)' };
+const find = (status: string) => sampleRequests.find((r) => r.status === status)!;
+
+describe('visibleRequests', () => {
+  it('gives each role only the rows it may see', () => {
+    expect(visibleRequests(viewer, sampleRequests).every((r) => r.status === 'approved')).toBe(true);
+    expect(visibleRequests(requester, sampleRequests).every((r) => r.requester === requester.name)).toBe(true);
+    expect(visibleRequests(reviewer, sampleRequests).some((r) => r.status === 'draft')).toBe(false);
+    expect(visibleRequests(admin, sampleRequests)).toHaveLength(sampleRequests.length);
+  });
+
+  it('removes internal fields from the data, not just from the screen', () => {
+    for (const row of visibleRequests(requester, sampleRequests)) {
+      expect(row).not.toHaveProperty('estimatedHours');
+      expect(row).not.toHaveProperty('internalNote');
+    }
+    expect(visibleRequests(reviewer, sampleRequests)[0]).toHaveProperty('estimatedHours');
+  });
+});
+
+describe('requestPolicy', () => {
+  it('explains unavailable actions a role should know about', () => {
+    const decision = can(reviewer, 'approve', find('awaiting_approval'));
+    expect(decision).toMatchObject({ allowed: false, mode: 'explain' });
+    expect(can(viewer, 'create')).toMatchObject({ allowed: false, mode: 'explain' });
+  });
+
+  it('hides actions a role has no business seeing', () => {
+    expect(can(viewer, 'approve', find('awaiting_approval'))).toEqual({ allowed: false, mode: 'hide' });
+    expect(can(requester, 'returnToRequester', find('in_review'))).toEqual({ allowed: false, mode: 'hide' });
+  });
+
+  it('allows the right role at the right status', () => {
+    expect(can(admin, 'approve', find('awaiting_approval')).allowed).toBe(true);
+    expect(can(admin, 'approve', find('in_review')).allowed).toBe(false);
+    expect(can(reviewer, 'sendForApproval', find('in_review')).allowed).toBe(true);
+  });
+});
+
+describe('applyAction', () => {
+  it('moves the request and records who did it', () => {
+    const next = applyAction(find('awaiting_approval'), 'reject', admin, 'Duplicate', '2026-12-15');
+    expect(next.status).toBe('rejected');
+    expect(next.history.at(-1)).toMatchObject({ by: admin.name, text: 'Rejected the request', note: 'Duplicate' });
+  });
+
+  it('refuses a step the policy does not allow, so the UI cannot skip it', () => {
+    expect(() => applyAction(find('awaiting_approval'), 'approve', reviewer)).toThrow('reviewer cannot approve');
+  });
+});

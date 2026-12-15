@@ -1,0 +1,8 @@
+node_modules
+dist
+storybook-static
+screenshots/*.png
+test-results
+*.log
+.DS_Store
+*.tsbuildinfo

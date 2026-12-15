@@ -1,0 +1,42 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './Toast.stories';
+
+<Meta of={S} />
+
+# Toast
+
+Short status messages, such as “Request submitted”, shown in a corner and read out politely.
+
+<Canvas />
+
+## When to use
+
+- To confirm an action finished, when the page itself does not show the change clearly.
+
+## When not to use
+
+- For errors the user must act on in the page. Use Alert.
+- For anything the user needs to read twice.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Reaches the dismiss button on each toast. |
+| Enter or Space on dismiss | Removes the toast. |
+
+## Accessibility notes
+
+- One `role="status"` region with `aria-live="polite"` is always in the page, so new messages are read (WCAG 4.1.3).
+- Success and info toasts leave after six seconds; the timer pauses while the pointer or focus is inside. Error toasts never leave on their own (WCAG 2.2.1).
+- Each toast has a hidden tone prefix and an icon.
+
+## Why we built it this way
+
+A live region inserted together with its message is often not read. Keeping the region mounted and only adding items to it is the reliable way.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

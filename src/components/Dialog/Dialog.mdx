@@ -1,0 +1,46 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './Dialog.stories';
+
+<Meta of={S} />
+
+# Dialog
+
+A modal for confirming a decision or asking for a short piece of input, such as a reason for rejecting.
+
+<Canvas />
+
+## When to use
+
+- To confirm an action that is hard to undo.
+- To ask for one or two fields before an action runs.
+
+## When not to use
+
+- For long forms. Use a page.
+- For messages that need no decision. Use Alert or Toast.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| (on open) | Focus moves into the dialog, to the first control or `initialFocusRef`. |
+| Tab and Shift + Tab | Move within the dialog. The page behind is inert. |
+| Escape | Closes the dialog. |
+| (on close) | Focus returns to the element that opened it. |
+
+## Accessibility notes
+
+- Built on the native `<dialog>` with `showModal()`, which makes the rest of the page inert and handles Escape.
+- Named by its title with `aria-labelledby`, described by its description.
+- The close button has a hidden “Close” label and a 44 px target.
+- Focus return is done in code, not left to the browser, and is tested.
+
+## Why we built it this way
+
+A native modal dialog gives a real focus trap and inert background without a library. The parts browsers differ on, focus return and the cancel event, are handled explicitly.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

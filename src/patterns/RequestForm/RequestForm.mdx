@@ -1,0 +1,44 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './RequestForm.stories';
+
+<Meta of={S} />
+
+# Form with error summary
+
+A three-step request form with validation, an error summary, and values kept between steps.
+
+<Canvas />
+
+## When to use
+
+- For any form longer than one screen, or any form where errors are likely.
+
+## When not to use
+
+- For a single-field search. Inline validation is enough.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Enter in a field | Continues to the next step (it is a real form submit). |
+| Tab | Moves through fields, then Continue, Back, Save as draft and Cancel. |
+| (after Continue fails) | Focus moves to the error summary. |
+| (after a step change) | Focus moves to the step heading. |
+
+## Accessibility notes
+
+- Validation runs on Continue, not while typing.
+- One state object holds every step, so values survive a failed submit and moving back and forth (WCAG 3.3.7).
+- The final step lists every answer with a Change button that names the field.
+- Required fields say “(required)” in words.
+
+## Why we built it this way
+
+This is how people actually recover from mistakes: they are told what is wrong, taken to it, and nothing they typed is lost.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

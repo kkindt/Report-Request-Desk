@@ -1,0 +1,44 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './Tabs.stories';
+
+<Meta of={S} />
+
+# Tabs
+
+Switches between sections of one view, such as Details and History.
+
+<Canvas />
+
+## When to use
+
+- For two to five related sections where only one is needed at a time.
+
+## When not to use
+
+- For navigation between pages. Use links.
+- For steps in a process. Use Stepper.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Moves to the selected tab, then into the panel. |
+| Left and Right arrows | Move to and select the previous or next tab, wrapping at the ends. |
+| Home and End | Move to and select the first or last tab. |
+
+## Accessibility notes
+
+- `role="tablist"`, `tab` and `tabpanel`, with `aria-selected`, `aria-controls` and `aria-labelledby`.
+- Roving tabindex: only the selected tab is in the tab order.
+- Selection follows focus because panels are cheap to show.
+- The selected tab has a thick top bar and a border box, so the state is not color alone.
+
+## Why we built it this way
+
+No native element does tabs, so this is one of two places the library adds ARIA roles. It follows the ARIA Authoring Practices pattern and its keys are tested.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

@@ -1,0 +1,45 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './Button.stories';
+
+<Meta of={S} />
+
+# Button
+
+Starts an action. Four looks: primary for the one main action on a screen, secondary for the rest, danger for actions that remove or reject, and quiet for low-emphasis actions such as Cancel.
+
+<Canvas />
+
+## When to use
+
+- To submit, save, confirm or move a workflow on.
+- When an action is unavailable for a reason the user should know: pass `disabledReason`.
+
+## When not to use
+
+- To go to another page. Use a link.
+- For more than one primary action in the same area.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Moves focus to the button, including when it is unavailable with a reason. |
+| Enter or Space | Runs the action. Does nothing while loading or unavailable. |
+
+## Accessibility notes
+
+- Native `<button type="button">`, so role, focus and keyboard come from the browser.
+- With `disabledReason`, the button gets `aria-disabled="true"`, stays focusable, shows the reason next to it with a lock icon, and links it with `aria-describedby`. Clicks and key presses are blocked in code, because `aria-disabled` alone blocks nothing.
+- Loading keeps the label, adds a spinner and a hidden “(working)”, and sets `aria-busy`.
+- Minimum size 44 by 44 px (small: 32 px), above the 24 px in WCAG 2.5.8.
+- Unavailable buttons use a dashed border as well as a muted color, so the state is not shown by color alone.
+
+## Why we built it this way
+
+A real `disabled` button is skipped by Tab and gives no reason, so a keyboard or screen reader user can’t learn why an action is missing. Keeping it focusable with a stated reason costs one line of copy and answers the question before it is asked.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />

@@ -1,0 +1,56 @@
+.ui-tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  border-bottom: var(--border-width) solid var(--border-strong);
+}
+
+.ui-tabs__tab {
+  position: relative;
+  min-height: var(--target-comfortable);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid transparent;
+  border-bottom: 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.ui-tabs__tab:hover {
+  color: var(--text);
+  background: var(--surface-neutral);
+}
+
+.ui-tabs__tab[aria-selected="true"] {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: var(--surface);
+  margin-bottom: -1px;
+}
+
+/* Selected marker that does not rely on color: a thick bar plus the border box */
+.ui-tabs__tab[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto;
+  height: 4px;
+  background: var(--accent);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.ui-tabs__panel {
+  padding: var(--space-4) 0;
+}
+
+.ui-tabs__panel:focus-visible {
+  outline-offset: var(--space-1);
+}
+
+@media (forced-colors: active) {
+  .ui-tabs__tab[aria-selected="true"]::before {
+    background: Highlight;
+  }
+}

@@ -1,0 +1,43 @@
+import { Meta, Canvas, ArgTypes, Stories } from '@storybook/addon-docs/blocks';
+import * as S from './CheckboxGroup.stories';
+
+<Meta of={S} />
+
+# CheckboxGroup
+
+A set of checkboxes in a fieldset, with a legend, optional hint and error.
+
+<Canvas />
+
+## When to use
+
+- When the user can choose any number of options, including none.
+
+## When not to use
+
+- For one choice. Use RadioGroup.
+- For a single yes or no. Use one checkbox with its own label.
+
+## Keyboard
+
+| Key | What happens |
+| --- | --- |
+| Tab | Moves to each checkbox in turn. |
+| Space | Checks or unchecks the focused box. |
+
+## Accessibility notes
+
+- `<fieldset>` and `<legend>` group the boxes and name the group.
+- Hint and error are linked to the fieldset with `aria-describedby`.
+- Each box is at least 20 px with a 44 px tall label row, so the whole row is a target.
+- The first box gets the group id, so an error summary link lands on it.
+
+## Why we built it this way
+
+Native checkboxes in a fieldset need no ARIA beyond the description. The browser does the rest.
+
+## Props
+
+<ArgTypes />
+
+<Stories title="Examples" includePrimary={false} />
