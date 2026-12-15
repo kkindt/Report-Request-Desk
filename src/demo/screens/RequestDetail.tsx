@@ -15,6 +15,7 @@ import {
   visibleRequests,
   type Actor,
   type ReportRequest,
+  type Role,
   type WorkflowAction,
 } from '../../patterns/requests/domain';
 import { href } from '../router';
@@ -24,11 +25,12 @@ interface Props {
   actor: Actor;
   onEdit: (id: string) => void;
   onAction: (id: string, action: WorkflowAction, note: string | undefined, doneText: string) => void;
+  onTryAs: (role: Role) => void;
 }
 
 const label = (options: Array<{ value: string; label: string }>, value: string) => options.find((o) => o.value === value)?.label ?? value;
 
-export function RequestDetail({ request: raw, actor, onEdit, onAction }: Props) {
+export function RequestDetail({ request: raw, actor, onEdit, onAction, onTryAs }: Props) {
   // Shape the record for this role first; if the role can't see it, it is not rendered at all.
   const request = raw ? visibleRequests(actor, [raw])[0] : undefined;
 
@@ -107,6 +109,7 @@ export function RequestDetail({ request: raw, actor, onEdit, onAction }: Props) 
           request={request}
           actor={actor}
           onAction={(action, note) => onAction(request.id, action, note, actionLabels[action].done)}
+          onTryAs={onTryAs}
         />
       </div>
     </>

@@ -46,6 +46,13 @@ export function App() {
     announce(`Now viewing as ${roleInfo(next).label}. The page has updated for this role.`);
   }
 
+  // Demo shortcut from an unavailable action. The button that was pressed may
+  // disappear for the new role, so focus moves to the page heading.
+  function tryAs(next: Role) {
+    changeRole(next);
+    requestAnimationFrame(() => document.getElementById('page-title')?.focus());
+  }
+
   const navLinks: Array<{ route: Route; label: string }> = [
     { route: { name: 'list' }, label: 'Requests' },
     { route: { name: 'permissions' }, label: 'Who can do what' },
@@ -89,13 +96,14 @@ export function App() {
 
       <main id="main" className="app-main" tabIndex={-1}>
         {route.name === 'list' && (
-          <RequestList requests={requests} actor={actor} onOpen={(id) => navigate({ name: 'detail', id })} onCreate={() => navigate({ name: 'new' })} />
+          <RequestList requests={requests} actor={actor} onOpen={(id) => navigate({ name: 'detail', id })} onCreate={() => navigate({ name: 'new' })} onTryAs={tryAs} />
         )}
         {route.name === 'detail' && (
           <RequestDetail
             request={requests.find((r) => r.id === route.id)}
             actor={actor}
             onEdit={(id) => navigate({ name: 'edit', id })}
+            onTryAs={tryAs}
             onAction={(id, action, note, doneText) => {
               dispatch({ type: 'workflow', id, action, actor, note });
               toast.show(doneText);
