@@ -86,3 +86,18 @@ button.ui-stepper__button:hover {
   color: var(--text-muted);
   font-size: var(--text-sm);
 }
+
+/* A finished step that ended badly, such as a rejected decision. */
+.ui-stepper__step--negative .ui-stepper__button {
+  border-top-color: var(--danger);
+}
+
+.ui-stepper__step--negative .ui-stepper__marker {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.ui-stepper__step--negative .ui-stepper__status {
+  color: var(--danger);
+  font-weight: var(--weight-medium);
+}

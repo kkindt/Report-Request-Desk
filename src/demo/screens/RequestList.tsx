@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Alert } from '../../components/Alert/Alert';
 import { Button } from '../../components/Button/Button';
 import { PermissionGate } from '../../components/PermissionGate/PermissionGate';
 import { RadioGroup } from '../../components/RadioGroup/RadioGroup';
@@ -6,7 +7,7 @@ import { Select } from '../../components/Select/Select';
 import { TextField } from '../../components/TextField/TextField';
 import { FilterBar } from '../../patterns/FilterBar/FilterBar';
 import { RequestTable, type TableState } from '../../patterns/TableStates/RequestTable';
-import { can, roleInfo, statusMeta, statusOrder, visibleRequests, type Actor, type ReportRequest, type RequestStatus } from '../../patterns/requests/domain';
+import { can, roleInfo, statusMeta, statusOrder, visibleRequests, type Actor, type ReportRequest, type RequestStatus, waitingOn } from '../../patterns/requests/domain';
 import { filterRequests, hasActiveFilters, type RequestFilters } from '../../patterns/requests/query';
 
 interface Props {
@@ -15,6 +16,13 @@ interface Props {
   onOpen: (id: string) => void;
   onCreate: () => void;
 }
+
+const waitingText: Record<Actor['role'], string> = {
+  requester: 'Drafts you haven’t submitted yet.',
+  reviewer: 'Submitted requests that need checking.',
+  admin: 'Checked requests that need your decision.',
+  viewer: '',
+};
 
 export function RequestList({ requests, actor, onOpen, onCreate }: Props) {
   const [query, setQuery] = useState('');
@@ -27,6 +35,10 @@ export function RequestList({ requests, actor, onOpen, onCreate }: Props) {
   const filtered = useMemo(() => filterRequests(visible, { query, status: status as RequestStatus | '' }), [visible, query, status]);
 
   const active = hasActiveFilters(filters);
+  // What this role should do next, worked out from the same policy as the buttons.
+  const waiting = useMemo(() => waitingOn(actor, visible), [actor, visible]);
+  const waitingStatus = waiting[0]?.status;
+  const showingQueue = Boolean(waitingStatus) && status === waitingStatus && !query;
   const createDecision = can(actor, 'create');
 
   function clear() {
@@ -46,6 +58,20 @@ export function RequestList({ requests, actor, onOpen, onCreate }: Props) {
           <Button variant="primary" onClick={onCreate}>Create a request</Button>
         </PermissionGate>
       </div>
+
+      {waiting.length > 0 && (
+        <Alert
+          tone="info"
+          title={`${waiting.length} ${waiting.length === 1 ? 'request is' : 'requests are'} waiting on you`}
+          action={
+            !showingQueue && waitingStatus ? (
+              <Button onClick={() => { setQuery(''); setStatus(waitingStatus); }}>Show {waiting.length === 1 ? 'it' : 'them'}</Button>
+            ) : undefined
+          }
+        >
+          <p>{waitingText[actor.role]}</p>
+        </Alert>
+      )}
 
       <div className="panel">
         <FilterBar label="Filter requests" resultCount={filtered.length} totalCount={visible.length} noun="requests" active={active} onClear={clear}>
@@ -69,6 +95,7 @@ export function RequestList({ requests, actor, onOpen, onCreate }: Props) {
           onRetry={() => setSimulated('ready')}
           onClearFilters={clear}
           emptyAction={createDecision.allowed ? <Button variant="primary" onClick={onCreate}>Create a request</Button> : undefined}
+          hideRequester={actor.role === 'requester'}
           caption={`Requests you can see as ${roleInfo(actor.role).label}`}
         />
       </div>

@@ -7,6 +7,7 @@ import {
   actionLabels,
   branchOptions,
   can,
+  formatDay,
   formatLabels,
   neededByOptions,
   roleInfo,
@@ -62,7 +63,7 @@ export function RequestDetail({ request: raw, actor, onEdit, onAction }: Props) 
       {[...request.history].reverse().map((entry, index) => (
         <li key={`${entry.at}-${index}`}>
           <p className="history__meta">
-            <time dateTime={entry.at}>{entry.at}</time> · {entry.by}, {roleInfo(entry.role).label}
+            <time dateTime={entry.at}>{formatDay(entry.at)}</time> · {entry.by}, {roleInfo(entry.role).label}
           </p>
           <p className="history__text">{entry.text}</p>
           {entry.note && <p className="history__note">Note: {entry.note}</p>}

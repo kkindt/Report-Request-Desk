@@ -69,3 +69,19 @@ TypeScript 7 does not ship the compiler API that Storybook uses to read componen
 ## 2026-12-15: Query logic lives in pure functions
 
 Search, the status filter, sorting and paging moved out of `RequestList` and `RequestTable` into `src/patterns/requests/query.ts`, so they can be unit tested without rendering. Behaviour did not change: search matches title, ID or requester, ignoring case; numbers sort numerically and everything else with `localeCompare`; a page past the end is clamped. `visibleRequests` still runs first, so a filter can only narrow what a role may see. `DataTable` keeps its own comparison because components must not import from patterns.
+
+## 2026-12-15: Locked actions are grouped by reason
+
+The approval panel used to show every unavailable action as its own aria-disabled button with its own reason, so a Requester saw three locked buttons and a Reviewer saw the same sentence twice. Allowed actions now come first. Unavailable actions that share a reason sit together below them with one reason line, and each button points to it with `aria-describedby`. They stay focusable and still block activation, so the "shown with reason" rule from the brief holds.
+
+## 2026-12-15: A finished step can carry its outcome
+
+`Stepper` steps take an optional `outcome`. The approval panel uses it so a rejected request's Decision step says "Rejected" with the error icon and a danger border, instead of "Done" with a check mark like an approval.
+
+## 2026-12-15: Status is the second table column
+
+On a 390px screen only the first three columns fit before the table scrolls sideways. Status now comes right after the title so it stays in view, and the Requester column is left out for the Requester role, who only sees their own requests.
+
+## 2026-12-15: "Waiting on you" comes from the policy
+
+The request list shows how many requests are waiting on the current role, with a button that filters to them. `waitingOn` in `domain.ts` counts a request when the role may take a forward step on it (submit, send for approval, approve), using the same `can` check as the buttons, so the banner can never disagree with what the detail page lets the role do. Viewers have no forward steps, so they see no banner.
