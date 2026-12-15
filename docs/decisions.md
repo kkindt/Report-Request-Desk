@@ -85,3 +85,11 @@ On a 390px screen only the first three columns fit before the table scrolls side
 ## 2026-12-15: "Waiting on you" comes from the policy
 
 The request list shows how many requests are waiting on the current role, with a button that filters to them. `waitingOn` in `domain.ts` counts a request when the role may take a forward step on it (submit, send for approval, approve), using the same `can` check as the buttons, so the banner can never disagree with what the detail page lets the role do. Viewers have no forward steps, so they see no banner.
+
+## 2026-12-15: Demo role shortcuts sit beside the reason, not inside it
+
+Unavailable actions in the demo now offer a quiet "Switch to Admin to try it" button, found with `roleThatCan` from the same policy. The reason text stays a plain product sentence (the old "Switch to the Requester role to try it." was removed from the create reasons), because a real app would have no role switcher. `ApprovalFlow` only shows the shortcut when given `onTryAs`, so the pattern stays usable outside the demo. After switching, focus moves to the page heading, because the pressed button may not exist for the new role. No button appears when no role can act at this stage.
+
+## 2026-12-15: Storybook uses the project's colors
+
+`.storybook/manager.ts` sets a light theme with the library name, the teal accent and the frost-grey sidebar, and the title links back to the demo. Values are copied from the light role tokens, since the manager UI can't read CSS custom properties.
