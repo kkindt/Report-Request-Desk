@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { href } from '../router';
 import { Alert } from '../../components/Alert/Alert';
 import { Button } from '../../components/Button/Button';
 import { PermissionGate } from '../../components/PermissionGate/PermissionGate';
@@ -15,7 +16,10 @@ interface Props {
   actor: Actor;
   onOpen: (id: string) => void;
   onCreate: () => void;
-  onTryAs: (role: Role) => void;
+  /** Without it, the "Switch to … to try it" shortcut is not shown (live mode). */
+  onTryAs?: (role: Role) => void;
+  /** Demo mode: shows the guided start and the table-state controls. */
+  demo?: boolean;
 }
 
 const waitingText: Record<Actor['role'], string> = {
@@ -25,10 +29,27 @@ const waitingText: Record<Actor['role'], string> = {
   viewer: '',
 };
 
-export function RequestList({ requests, actor, onOpen, onCreate, onTryAs }: Props) {
+export function RequestList({ requests, actor, onOpen, onCreate, onTryAs, demo = true }: Props) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
   const [simulated, setSimulated] = useState<TableState>('ready');
+  const [guideOpen, setGuideOpen] = useState(() => {
+    try {
+      return sessionStorage.getItem('rrd-guide-dismissed') !== 'yes';
+    } catch {
+      return true;
+    }
+  });
+
+  function dismissGuide() {
+    setGuideOpen(false);
+    try {
+      sessionStorage.setItem('rrd-guide-dismissed', 'yes');
+    } catch {
+      // Dismissed for this visit only.
+    }
+    document.getElementById('page-title')?.focus();
+  }
 
   // Data a role must not see is removed here, before anything renders.
   const visible = useMemo(() => visibleRequests(actor, requests), [actor, requests]);
@@ -59,11 +80,25 @@ export function RequestList({ requests, actor, onOpen, onCreate, onTryAs }: Prop
           <PermissionGate decision={createDecision}>
             <Button variant="primary" onClick={onCreate}>Create a request</Button>
           </PermissionGate>
-          {!createDecision.allowed && createDecision.mode === 'explain' && (
+          {onTryAs && !createDecision.allowed && createDecision.mode === 'explain' && (
             <Button variant="quiet" size="sm" onClick={() => onTryAs('requester')}>Switch to Requester to try it</Button>
           )}
         </div>
       </div>
+
+      {demo && guideOpen && (
+        <Alert tone="info" title="New here? Try the whole flow in about two minutes" onDismiss={dismissGuide}>
+          <ol className="guide-steps">
+            <li>As <strong>Requester</strong>, create a request and submit it.</li>
+            <li>Switch to <strong>Reviewer</strong> in “View as”, open it and send it for approval.</li>
+            <li>Switch to <strong>Admin</strong> and approve it, reject it, or return it for changes.</li>
+            <li>Switch to <strong>Viewer</strong> to see what a read-only role sees.</li>
+          </ol>
+          <p>
+            Locked buttons say why they are locked. <a href={href({ name: 'help' })}>Help</a> has more, including live mode.
+          </p>
+        </Alert>
+      )}
 
       {waiting.length > 0 && (
         <Alert
@@ -106,6 +141,7 @@ export function RequestList({ requests, actor, onOpen, onCreate, onTryAs }: Prop
         />
       </div>
 
+      {demo && (
       <details className="demo-controls">
         <summary>Demo controls: show other table states</summary>
         <RadioGroup
@@ -120,6 +156,7 @@ export function RequestList({ requests, actor, onOpen, onCreate, onTryAs }: Prop
           onChange={(v) => setSimulated(v as TableState)}
         />
       </details>
+      )}
     </>
   );
 }

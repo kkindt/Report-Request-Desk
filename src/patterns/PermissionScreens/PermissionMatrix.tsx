@@ -18,6 +18,7 @@ const rows: MatrixRow[] = [
   { action: 'submit', label: 'Submit own draft', status: 'draft', own: true },
   { action: 'sendForApproval', label: 'Send a request in review for approval', status: 'in_review' },
   { action: 'returnToRequester', label: 'Return a request in review', status: 'in_review' },
+  { action: 'returnToRequester', label: 'Return a request awaiting approval', status: 'awaiting_approval' },
   { action: 'approve', label: 'Approve a request awaiting approval', status: 'awaiting_approval' },
   { action: 'reject', label: 'Reject a request awaiting approval', status: 'awaiting_approval' },
   { action: 'viewInternal', label: 'See estimated hours and internal notes' },
@@ -43,16 +44,25 @@ function Cell({ decision }: { decision: Decision }) {
 
 /**
  * Who can do what, read straight from the policy, so the table can't drift
- * from the rules the screens use.
+ * from the rules the screens use. Pass `onlyRole` to show one role's column,
+ * as a signed-in person would see it.
  */
-export function PermissionMatrix() {
+export function PermissionMatrix({ onlyRole }: { onlyRole?: Role } = {}) {
+  const shown = onlyRole ? roles.filter((r) => r.id === onlyRole) : roles;
   const columns: Column<MatrixRow>[] = [
     { id: 'action', header: 'Action', cell: (row) => row.label, rowHeader: true },
-    ...roles.map((role) => ({
+    ...shown.map((role) => ({
       id: role.id,
-      header: role.label,
+      header: onlyRole ? 'Your access' : role.label,
       cell: (row: MatrixRow) => <Cell decision={decisionFor(row, role.id)} />,
     })),
   ];
-  return <DataTable caption="What each role can do" columns={columns} rows={rows} getRowId={(row) => row.action} />;
+  // For one signed-in role, actions it can't even see are left out entirely.
+  const shownRows = onlyRole
+    ? rows.filter((row) => {
+        const decision = decisionFor(row, onlyRole);
+        return decision.allowed || decision.mode === 'explain';
+      })
+    : rows;
+  return <DataTable caption={onlyRole ? `What you can do as ${shown[0].label}` : 'What each role can do'} columns={columns} rows={shownRows} getRowId={(row) => `${row.action}-${row.status ?? 'any'}`} />;
 }

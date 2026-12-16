@@ -20,7 +20,7 @@ export const roles: RoleInfo[] = [
   { id: 'viewer', label: 'Viewer', person: 'Vic Viewer (demo)', summary: 'Reads approved reports. Cannot create or change requests.' },
   { id: 'requester', label: 'Requester', person: 'Avery Example (demo)', summary: 'Creates requests and sees only their own.' },
   { id: 'reviewer', label: 'Reviewer', person: 'Riley Sample (demo)', summary: 'Checks submitted requests and sends them for approval or back to the requester.' },
-  { id: 'admin', label: 'Admin', person: 'Morgan Placeholder (demo)', summary: 'Approves or rejects reviewed requests. Sees everything.' },
+  { id: 'admin', label: 'Admin', person: 'Morgan Placeholder (demo)', summary: 'Approves, rejects or returns reviewed requests. Sees everything.' },
 ];
 
 export const roleInfo = (role: Role): RoleInfo => roles.find((r) => r.id === role)!;
@@ -150,8 +150,12 @@ export const requestPolicy: Policy<Role, RequestAction, Subject> = {
     return hide();
   },
 
+  // A Reviewer returns a request during review; an Admin can also send one
+  // back from approval instead of rejecting it outright.
   returnToRequester: (role, { request }) =>
-    role === 'reviewer' && request?.status === 'in_review' ? allow() : hide(),
+    (role === 'reviewer' && request?.status === 'in_review') || (role === 'admin' && request?.status === 'awaiting_approval')
+      ? allow()
+      : hide(),
 
   approve: (role, { request }) => decide(role, request?.status),
   reject: (role, { request }) => decide(role, request?.status),
@@ -235,7 +239,7 @@ export const actionLabels: Record<WorkflowAction, { button: string; done: string
 export const nextStepText: Record<RequestStatus, string> = {
   draft: 'The requester finishes the details and submits the request.',
   in_review: 'A Reviewer checks the request and sends it for approval, or returns it for changes.',
-  awaiting_approval: 'An Admin approves or rejects the request.',
+  awaiting_approval: 'An Admin approves or rejects the request, or returns it for changes.',
   approved: 'Nothing left to do. The report can be built.',
   rejected: 'Nothing left to do. The requester can start a new request.',
 };

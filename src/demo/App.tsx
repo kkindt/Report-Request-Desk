@@ -4,6 +4,7 @@ import { announce } from '../lib/announce';
 import { RoleSwitcher } from '../patterns/PermissionScreens/RoleSwitcher';
 import { roleInfo, type Actor, type Role } from '../patterns/requests/domain';
 import { href, useRoute, type Route } from './router';
+import { useMode } from './mode';
 import { useRequests } from './store';
 import { HelpScreen } from './screens/HelpScreen';
 import { PermissionsScreen } from './screens/PermissionsScreen';
@@ -28,17 +29,35 @@ export function App() {
   const [role, setRole] = useState<Role>(() => (sessionStorage.getItem('rrd-role') as Role | null) ?? 'requester');
   const actor: Actor = { role, name: roleInfo(role).person };
   const toast = useToast();
+  const [mode, setMode] = useMode();
+  const live = mode === 'live';
   const firstRoute = useRef(true);
 
   useEffect(() => {
-    document.title = `${titles[route.name]} · Report Request Desk (demo)`;
     if (firstRoute.current) {
       firstRoute.current = false;
       return;
     }
     // After a route change, start reading and tabbing from the new page's heading.
     document.getElementById('page-title')?.focus();
+    // Runs on each route change by design; the route itself is not read here.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [route]);
+
+  const pageName = live && route.name === 'permissions' ? 'What you can do' : titles[route.name];
+  const documentTitle = `${pageName} · Report Request Desk${live ? '' : ' (demo)'}`;
+  useEffect(() => {
+    document.title = documentTitle;
+  }, [documentTitle]);
+
+  function changeMode(next: 'demo' | 'live') {
+    setMode(next);
+    announce(
+      next === 'live'
+        ? `Live mode is on. You are locked to the ${roleInfo(role).label} role, and demo controls are hidden.`
+        : 'Demo mode is on. You can switch roles again.',
+    );
+  }
 
   function changeRole(next: Role) {
     setRole(next);
@@ -55,7 +74,7 @@ export function App() {
 
   const navLinks: Array<{ route: Route; label: string }> = [
     { route: { name: 'list' }, label: 'Requests' },
-    { route: { name: 'permissions' }, label: 'Who can do what' },
+    { route: { name: 'permissions' }, label: live ? 'What you can do' : 'Who can do what' },
   ];
   const current = route.name === 'detail' || route.name === 'edit' || route.name === 'new' ? 'list' : route.name;
 
@@ -71,7 +90,7 @@ export function App() {
           <nav className="app-nav" aria-label="Main">
             <ul>
               {navLinks.map((link) => (
-                <li key={link.label}>
+                <li key={link.route.name}>
                   <a href={href(link.route)} aria-current={current === link.route.name ? 'page' : undefined}>
                     {link.label}
                   </a>
@@ -80,7 +99,8 @@ export function App() {
             </ul>
           </nav>
           <div className="app-header__tools">
-            <RoleSwitcher role={role} onChange={changeRole} />
+            {/* In live mode the role is locked, like a signed-in account. */}
+            {!live && <RoleSwitcher role={role} onChange={changeRole} />}
             <ThemeToggle />
             {/* Help sits in the same place on every screen (WCAG 3.2.6). */}
             <a className="app-help" href={href({ name: 'help' })} aria-current={route.name === 'help' ? 'page' : undefined}>
@@ -89,21 +109,27 @@ export function App() {
           </div>
         </div>
         <p className="app-notice">
-          Demo only. Every name, branch and number here is invented. You are signed in as{' '}
-          <strong>{actor.name}</strong>, {roleInfo(role).label}.
+          {live ? (
+            <>Signed in as <strong>{actor.name}</strong>, {roleInfo(role).label}.</>
+          ) : (
+            <>
+              Demo only. Every name, branch and number here is invented. You are signed in as <strong>{actor.name}</strong>,{' '}
+              {roleInfo(role).label}.
+            </>
+          )}
         </p>
       </header>
 
       <main id="main" className="app-main" tabIndex={-1}>
         {route.name === 'list' && (
-          <RequestList requests={requests} actor={actor} onOpen={(id) => navigate({ name: 'detail', id })} onCreate={() => navigate({ name: 'new' })} onTryAs={tryAs} />
+          <RequestList requests={requests} actor={actor} onOpen={(id) => navigate({ name: 'detail', id })} onCreate={() => navigate({ name: 'new' })} onTryAs={live ? undefined : tryAs} demo={!live} />
         )}
         {route.name === 'detail' && (
           <RequestDetail
             request={requests.find((r) => r.id === route.id)}
             actor={actor}
             onEdit={(id) => navigate({ name: 'edit', id })}
-            onTryAs={tryAs}
+            onTryAs={live ? undefined : tryAs}
             onAction={(id, action, note, doneText) => {
               dispatch({ type: 'workflow', id, action, actor, note });
               toast.show(doneText);
@@ -128,9 +154,12 @@ export function App() {
             onCancel={() => window.history.back()}
           />
         )}
-        {route.name === 'permissions' && <PermissionsScreen />}
+        {route.name === 'permissions' && <PermissionsScreen onlyRole={live ? role : undefined} />}
         {route.name === 'help' && (
           <HelpScreen
+            mode={mode}
+            roleLabel={roleInfo(role).label}
+            onModeChange={changeMode}
             onReset={() => {
               dispatch({ type: 'reset' });
               toast.show('Demo data reset');
@@ -141,8 +170,13 @@ export function App() {
 
       <footer className="app-footer">
         <p>
-          Built to WCAG 2.2 AA and checked as listed in the accessibility statement. Not yet tested with assistive technology.{' '}
-          <a href="storybook/">Component library (Storybook)</a>
+          Built to WCAG 2.2 AA and checked as listed in the accessibility statement. Not yet tested with assistive technology.
+          {!live && (
+            <>
+              {' '}
+              <a href="storybook/">Component library (Storybook)</a>
+            </>
+          )}
         </p>
       </footer>
     </>

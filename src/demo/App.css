@@ -393,3 +393,13 @@
     align-items: flex-start;
   }
 }
+
+/* The live mode switch sits in the Help page's flow, not the header. */
+.app-mode-toggle {
+  margin-bottom: var(--space-4);
+}
+
+.guide-steps {
+  margin: var(--space-2) 0;
+  padding-left: var(--space-5);
+}

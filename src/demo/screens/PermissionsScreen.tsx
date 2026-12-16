@@ -1,24 +1,28 @@
 import { PermissionMatrix } from '../../patterns/PermissionScreens/PermissionMatrix';
-import { roles } from '../../patterns/requests/domain';
+import { roleInfo, roles, type Role } from '../../patterns/requests/domain';
 
-export function PermissionsScreen() {
+/** All four roles in demo mode; only the signed-in role in live mode. */
+export function PermissionsScreen({ onlyRole }: { onlyRole?: Role }) {
+  const shown = onlyRole ? [roleInfo(onlyRole)] : roles;
   return (
     <>
-      <h1 id="page-title" tabIndex={-1}>Who can do what</h1>
+      <h1 id="page-title" tabIndex={-1}>{onlyRole ? 'What you can do' : 'Who can do what'}</h1>
       <p className="page-lede">
-        This table is generated from the same policy the screens use. “Hidden” means the action or data is removed for that
-        role. “Shown with reason” means the button stays on screen, marked unavailable, with a sentence saying why.
+        {onlyRole
+          ? 'The actions your role can take, and the ones you will see locked with a reason.'
+          : 'This table is generated from the same policy the screens use. “Hidden” means the action or data is removed for that role.'}{' '}
+        “Shown with reason” means the button stays on screen, marked unavailable, with a sentence saying why.
       </p>
       <div className="panel">
-        <PermissionMatrix />
+        <PermissionMatrix onlyRole={onlyRole} />
       </div>
-      <h2 className="section-title">The four roles</h2>
+      <h2 className="section-title">{onlyRole ? 'Your role' : 'The four roles'}</h2>
       <ul className="role-list">
-        {roles.map((role) => (
+        {shown.map((role) => (
           <li key={role.id} className="panel">
             <h3>{role.label}</h3>
             <p>{role.summary}</p>
-            <p className="muted">Demo person: {role.person}</p>
+            {!onlyRole && <p className="muted">Demo person: {role.person}</p>}
           </li>
         ))}
       </ul>

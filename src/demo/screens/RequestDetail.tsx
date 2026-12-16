@@ -25,7 +25,8 @@ interface Props {
   actor: Actor;
   onEdit: (id: string) => void;
   onAction: (id: string, action: WorkflowAction, note: string | undefined, doneText: string) => void;
-  onTryAs: (role: Role) => void;
+  /** Without it, no "Switch to … to try it" shortcuts (live mode). */
+  onTryAs?: (role: Role) => void;
 }
 
 const label = (options: Array<{ value: string; label: string }>, value: string) => options.find((o) => o.value === value)?.label ?? value;
