@@ -77,3 +77,18 @@ describe('roleThatCan', () => {
     expect(roleThatCan('sendForApproval', inReview)).toBe('reviewer');
   });
 });
+
+describe('returning a request for changes', () => {
+  it('lets an Admin return a request awaiting approval to draft, with a note', () => {
+    const awaiting = sampleRequests.find((r) => r.status === 'awaiting_approval')!;
+    expect(can(admin, 'returnToRequester', awaiting).allowed).toBe(true);
+    const returned = applyAction(awaiting, 'returnToRequester', admin, 'Add the branch breakdown');
+    expect(returned.status).toBe('draft');
+    expect(returned.history.at(-1)?.note).toBe('Add the branch breakdown');
+  });
+
+  it('does not let an Admin return a request that is still in review', () => {
+    const inReview = sampleRequests.find((r) => r.status === 'in_review')!;
+    expect(can(admin, 'returnToRequester', inReview)).toEqual({ allowed: false, mode: 'hide' });
+  });
+});

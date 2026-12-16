@@ -93,3 +93,15 @@ Unavailable actions in the demo now offer a quiet "Switch to Admin to try it" bu
 ## 2026-12-15: Storybook uses the project's colors
 
 `.storybook/manager.ts` sets a light theme with the library name, the teal accent and the frost-grey sidebar, and the title links back to the demo. Values are copied from the light role tokens, since the manager UI can't read CSS custom properties.
+
+## 2026-12-16: Admins can return a request for changes
+
+An Admin looking at a request awaiting approval can now return it to the requester with a note, as a Reviewer can during review. Rejecting ends a request, so an approver who only wants a change needed a gentler option. The policy, the permission matrix (a new "Return a request awaiting approval" row) and the next-step text all say so.
+
+## 2026-12-16: Live mode
+
+The Help page has a "Live mode" switch (a button with `aria-pressed`, like the theme toggle). Live mode shows the app as a client would use it: the role is locked to the current one, and the role switcher, the "Demo only" notice, the guided start, the table-state demo controls, the "Switch to … to try it" shortcuts, the reset button and the Storybook link are hidden. "Who can do what" becomes "What you can do", with only the signed-in role's column and without the actions that role can't see. The switch stays on the Help page in both modes, so a visitor is never stuck. The choice is kept in `sessionStorage`, like the role. The invented names and titles still carry "(demo)" and "(sample)" until the synthetic data is replaced.
+
+## 2026-12-16: Guided start on the request list
+
+In demo mode the list opens with a dismissible info banner listing the four-step flow, so a first-time visitor doesn't have to find the Help page. Dismissing it moves focus to the page heading and is remembered for the tab.
