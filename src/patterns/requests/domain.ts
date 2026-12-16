@@ -17,10 +17,10 @@ export interface RoleInfo {
 }
 
 export const roles: RoleInfo[] = [
-  { id: 'viewer', label: 'Viewer', person: 'Vic Viewer (demo)', summary: 'Reads approved reports. Cannot create or change requests.' },
-  { id: 'requester', label: 'Requester', person: 'Avery Example (demo)', summary: 'Creates requests and sees only their own.' },
-  { id: 'reviewer', label: 'Reviewer', person: 'Riley Sample (demo)', summary: 'Checks submitted requests and sends them for approval or back to the requester.' },
-  { id: 'admin', label: 'Admin', person: 'Morgan Placeholder (demo)', summary: 'Approves, rejects or returns reviewed requests. Sees everything.' },
+  { id: 'viewer', label: 'Viewer', person: 'Vic Romero', summary: 'Reads approved reports. Cannot create or change requests.' },
+  { id: 'requester', label: 'Requester', person: 'Avery Chen', summary: 'Creates requests and sees only their own.' },
+  { id: 'reviewer', label: 'Reviewer', person: 'Riley Novak', summary: 'Checks submitted requests and sends them for approval or back to the requester.' },
+  { id: 'admin', label: 'Admin', person: 'Morgan Diaz', summary: 'Approves, rejects or returns reviewed requests. Sees everything.' },
 ];
 
 export const roleInfo = (role: Role): RoleInfo => roles.find((r) => r.id === role)!;
@@ -60,10 +60,10 @@ export const neededByOptions = [
 ];
 
 export const branchOptions = [
-  { value: 'north', label: 'North Branch (sample)' },
-  { value: 'south', label: 'South Branch (sample)' },
-  { value: 'east', label: 'East Branch (sample)' },
-  { value: 'west', label: 'West Branch (sample)' },
+  { value: 'north', label: 'North branch' },
+  { value: 'south', label: 'South branch' },
+  { value: 'east', label: 'East branch' },
+  { value: 'west', label: 'West branch' },
 ];
 
 export interface HistoryEntry {

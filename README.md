@@ -96,7 +96,7 @@ scripts/        axe runner, browser checks, static server
 - A check in real Windows High Contrast mode; only Chromium’s forced-colors emulation was used.
 - An outside accessibility review.
 - Combobox, date picker, drag and drop, rich text and editable grids, left out on purpose.
-- Custom synthetic data. The 20 sample requests are placeholders.
+- The 20 sample requests are invented for a made-up distribution business and resemble no real company or data.
 - A Figma token and component sheet.
 
 ## License

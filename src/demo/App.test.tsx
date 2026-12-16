@@ -45,7 +45,7 @@ describe('Copy a rejected request', () => {
     renderApp();
     await userEvent.click(screen.getByRole('button', { name: 'Copy into a new draft' }));
     expect(await screen.findByRole('heading', { name: 'New request from REQ-104' })).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: /Report title/ })).toHaveValue('Seasonal product mix (sample 04)');
+    expect(screen.getByRole('textbox', { name: /Report title/ })).toHaveValue('Product mix by season');
   });
 });
 

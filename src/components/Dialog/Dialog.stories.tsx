@@ -13,7 +13,7 @@ function ConfirmExample() {
         open={open}
         onClose={() => setOpen(false)}
         title="Approve request?"
-        description="“Weekly volume by branch (sample 01)” will be marked approved."
+        description="“Weekly order volume by branch” will be marked approved."
         footer={
           <>
             <Button onClick={() => setOpen(false)}>Cancel</Button>

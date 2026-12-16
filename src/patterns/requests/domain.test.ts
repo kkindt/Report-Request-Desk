@@ -1,10 +1,10 @@
 import { applyAction, can, roleThatCan, visibleRequests, waitingOn, type Actor } from './domain';
 import { sampleRequests } from './sampleRequests';
 
-const viewer: Actor = { role: 'viewer', name: 'Vic Viewer (demo)' };
-const requester: Actor = { role: 'requester', name: 'Avery Example (demo)' };
-const reviewer: Actor = { role: 'reviewer', name: 'Riley Sample (demo)' };
-const admin: Actor = { role: 'admin', name: 'Morgan Placeholder (demo)' };
+const viewer: Actor = { role: 'viewer', name: 'Vic Romero' };
+const requester: Actor = { role: 'requester', name: 'Avery Chen' };
+const reviewer: Actor = { role: 'reviewer', name: 'Riley Novak' };
+const admin: Actor = { role: 'admin', name: 'Morgan Diaz' };
 const find = (status: string) => sampleRequests.find((r) => r.status === status)!;
 
 describe('visibleRequests', () => {
@@ -61,10 +61,10 @@ describe('waitingOn', () => {
       const actor = { role, name };
       return waitingOn(actor, visibleRequests(actor, sampleRequests)).map((r) => r.status);
     };
-    expect(new Set(as('requester', 'Avery Example (demo)'))).toEqual(new Set(['draft']));
-    expect(new Set(as('reviewer', 'Riley Sample (demo)'))).toEqual(new Set(['in_review']));
-    expect(new Set(as('admin', 'Morgan Placeholder (demo)'))).toEqual(new Set(['awaiting_approval']));
-    expect(as('viewer', 'Vic Viewer (demo)')).toEqual([]);
+    expect(new Set(as('requester', 'Avery Chen'))).toEqual(new Set(['draft']));
+    expect(new Set(as('reviewer', 'Riley Novak'))).toEqual(new Set(['in_review']));
+    expect(new Set(as('admin', 'Morgan Diaz'))).toEqual(new Set(['awaiting_approval']));
+    expect(as('viewer', 'Vic Romero')).toEqual([]);
   });
 });
 

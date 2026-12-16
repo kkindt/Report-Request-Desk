@@ -12,10 +12,10 @@ interface Row {
 }
 
 const rows: Row[] = [
-  { id: 'n', branch: 'North Branch (sample)', requests: 6, hours: 31 },
-  { id: 's', branch: 'South Branch (sample)', requests: 4, hours: 18 },
-  { id: 'e', branch: 'East Branch (sample)', requests: 7, hours: 42 },
-  { id: 'w', branch: 'West Branch (sample)', requests: 3, hours: 11 },
+  { id: 'n', branch: 'North branch', requests: 6, hours: 31 },
+  { id: 's', branch: 'South branch', requests: 4, hours: 18 },
+  { id: 'e', branch: 'East branch', requests: 7, hours: 42 },
+  { id: 'w', branch: 'West branch', requests: 3, hours: 11 },
 ];
 
 const columns: Column<Row>[] = [

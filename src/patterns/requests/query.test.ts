@@ -19,7 +19,7 @@ function request(id: string, overrides: Partial<ReportRequest> = {}): ReportRequ
     id,
     title: `Report ${id}`,
     description: 'Fixture.',
-    requester: 'Avery Example (demo)',
+    requester: 'Avery Chen',
     branch: 'north',
     format: 'table',
     sections: ['totals'],
@@ -34,12 +34,12 @@ function request(id: string, overrides: Partial<ReportRequest> = {}): ReportRequ
 }
 
 const rows: ReportRequest[] = [
-  request('REQ-101', { title: 'Weekly volume by branch', requester: 'Avery Example (demo)', status: 'draft', updatedOn: '2026-11-03', estimatedHours: 9 }),
-  request('REQ-102', { title: 'Monthly returns summary', requester: 'Jordan Test (demo)', status: 'in_review', updatedOn: '2026-11-01', estimatedHours: 2 }),
-  request('REQ-103', { title: 'Route delivery times', requester: 'Sam Placeholder (demo)', status: 'approved', updatedOn: '2026-11-05', estimatedHours: 10 }),
-  request('REQ-110', { title: 'Late delivery reasons', requester: 'Avery Example (demo)', status: 'approved', updatedOn: '2026-11-02', estimatedHours: 4 }),
-  request('REQ-111', { title: 'Branch comparison', requester: 'Jordan Test (demo)', status: 'rejected', updatedOn: '2026-11-04', estimatedHours: 4 }),
-  request('REQ-112', { title: 'Open orders by age', requester: 'Sam Placeholder (demo)', status: 'awaiting_approval', updatedOn: '2026-11-06', estimatedHours: 6 }),
+  request('REQ-101', { title: 'Weekly volume by branch', requester: 'Avery Chen', status: 'draft', updatedOn: '2026-11-03', estimatedHours: 9 }),
+  request('REQ-102', { title: 'Monthly returns summary', requester: 'Jordan Ellis', status: 'in_review', updatedOn: '2026-11-01', estimatedHours: 2 }),
+  request('REQ-103', { title: 'Route delivery times', requester: 'Sam Okafor', status: 'approved', updatedOn: '2026-11-05', estimatedHours: 10 }),
+  request('REQ-110', { title: 'Late delivery reasons', requester: 'Avery Chen', status: 'approved', updatedOn: '2026-11-02', estimatedHours: 4 }),
+  request('REQ-111', { title: 'Branch comparison', requester: 'Jordan Ellis', status: 'rejected', updatedOn: '2026-11-04', estimatedHours: 4 }),
+  request('REQ-112', { title: 'Open orders by age', requester: 'Sam Okafor', status: 'awaiting_approval', updatedOn: '2026-11-06', estimatedHours: 6 }),
 ];
 const ids = (list: { id: string }[]) => list.map((r) => r.id);
 
@@ -234,10 +234,10 @@ describe('pageOf', () => {
 
 describe('role visibility before filtering', () => {
   const actors: Record<string, Actor> = {
-    viewer: { role: 'viewer', name: 'Vic Viewer (demo)' },
-    requester: { role: 'requester', name: 'Avery Example (demo)' },
-    reviewer: { role: 'reviewer', name: 'Riley Sample (demo)' },
-    admin: { role: 'admin', name: 'Morgan Placeholder (demo)' },
+    viewer: { role: 'viewer', name: 'Vic Romero' },
+    requester: { role: 'requester', name: 'Avery Chen' },
+    reviewer: { role: 'reviewer', name: 'Riley Novak' },
+    admin: { role: 'admin', name: 'Morgan Diaz' },
   };
 
   it('gives each role exactly the rows its rule allows', () => {

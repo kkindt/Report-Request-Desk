@@ -5,7 +5,7 @@ import { visibleRequests } from '../requests/domain';
 import { sampleRequests } from '../requests/sampleRequests';
 import { RequestTable } from './RequestTable';
 
-const adminRows = visibleRequests({ role: 'admin', name: 'Morgan Placeholder (demo)' }, sampleRequests);
+const adminRows = visibleRequests({ role: 'admin', name: 'Morgan Diaz' }, sampleRequests);
 
 const meta = preview.meta({
   title: 'Patterns/Table states',
