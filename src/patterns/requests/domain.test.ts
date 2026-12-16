@@ -1,4 +1,4 @@
-import { applyAction, can, visibleRequests, waitingOn, type Actor } from './domain';
+import { applyAction, can, roleThatCan, visibleRequests, waitingOn, type Actor } from './domain';
 import { sampleRequests } from './sampleRequests';
 
 const viewer: Actor = { role: 'viewer', name: 'Vic Viewer (demo)' };
@@ -65,5 +65,15 @@ describe('waitingOn', () => {
     expect(new Set(as('reviewer', 'Riley Sample (demo)'))).toEqual(new Set(['in_review']));
     expect(new Set(as('admin', 'Morgan Placeholder (demo)'))).toEqual(new Set(['awaiting_approval']));
     expect(as('viewer', 'Vic Viewer (demo)')).toEqual([]);
+  });
+});
+
+describe('roleThatCan', () => {
+  it('names the role that may take an action', () => {
+    const awaiting = sampleRequests.find((r) => r.status === 'awaiting_approval')!;
+    const inReview = sampleRequests.find((r) => r.status === 'in_review')!;
+    expect(roleThatCan('create')).toBe('requester');
+    expect(roleThatCan('approve', awaiting)).toBe('admin');
+    expect(roleThatCan('sendForApproval', inReview)).toBe('reviewer');
   });
 });

@@ -126,8 +126,8 @@ export const requestPolicy: Policy<Role, RequestAction, Subject> = {
   create: (role) => {
     if (role === 'requester') return allow();
     if (role === 'viewer') return explain('Viewers can read approved reports but can’t create requests. Ask an Admin for Requester access.');
-    if (role === 'reviewer') return explain('Reviewers check requests but don’t create them. Switch to the Requester role to try it.');
-    return explain('Admins decide on requests but don’t create them. Switch to the Requester role to try it.');
+    if (role === 'reviewer') return explain('Reviewers check requests but don’t create them.');
+    return explain('Admins decide on requests but don’t create them.');
   },
 
   edit: (role, subject) => {
@@ -254,4 +254,13 @@ const forwardActions: WorkflowAction[] = ['submit', 'sendForApproval', 'approve'
  */
 export function waitingOn<T extends ReportRequest | VisibleRequest>(actor: Actor, requests: T[]): T[] {
   return requests.filter((request) => forwardActions.some((action) => can(actor, action, request).allowed));
+}
+
+/**
+ * The first role that may take this action, for the demo's "Switch to … to
+ * try it" buttons. Uses the demo person for each role, so actions only the
+ * request's own requester can take are found only for that person's requests.
+ */
+export function roleThatCan(action: RequestAction, request?: ReportRequest | VisibleRequest): Role | undefined {
+  return roles.find((r) => can({ role: r.id, name: r.person }, action, request).allowed)?.id;
 }

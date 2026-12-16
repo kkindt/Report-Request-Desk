@@ -54,3 +54,13 @@ describe('ApprovalFlow outcomes and locked actions', () => {
     expect(screen.getAllByText(/Only an Admin can approve or reject/)).toHaveLength(1);
   });
 });
+
+describe('ApprovalFlow demo role shortcut', () => {
+  it('offers to switch to a role that can take the locked actions', async () => {
+    const onTryAs = vi.fn();
+    const actor: Actor = { role: 'reviewer', name: 'Riley Sample (demo)' };
+    render(<ApprovalFlow request={visibleRequests(actor, [awaiting])[0]} actor={actor} onAction={vi.fn()} onTryAs={onTryAs} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Switch to Admin to try it' }));
+    expect(onTryAs).toHaveBeenCalledWith('admin');
+  });
+});

@@ -8,6 +8,9 @@ import {
   actionLabels,
   can,
   nextStepText,
+  roleInfo,
+  roleThatCan,
+  type Role,
   statusMeta,
   type Actor,
   type VisibleRequest,
@@ -23,6 +26,11 @@ export interface ApprovalFlowProps {
   onAction: (action: WorkflowAction, note?: string) => void;
   /** Section heading. Change it when more than one flow is on a page, so their landmarks have unique names. */
   title?: string;
+  /**
+   * Demo only: when given, each group of unavailable actions offers a button
+   * that switches to a role that can take them.
+   */
+  onTryAs?: (role: Role) => void;
 }
 
 const stagesFor = (status: VisibleRequest['status']) => [
@@ -62,7 +70,7 @@ const order: Array<{ action: WorkflowAction; variant: ButtonVariant }> = [
  * the reason. Decisions are confirmed in a dialog; a rejection or a return
  * needs a reason.
  */
-export function ApprovalFlow({ request, actor, onAction, title = 'Approval' }: ApprovalFlowProps) {
+export function ApprovalFlow({ request, actor, onAction, title = 'Approval', onTryAs }: ApprovalFlowProps) {
   const headingId = useId();
   const [pending, setPending] = useState<WorkflowAction | null>(null);
   const [note, setNote] = useState('');
@@ -140,6 +148,7 @@ export function ApprovalFlow({ request, actor, onAction, title = 'Approval' }: A
             <LockIcon size={16} />
             {group.reason}
           </p>
+          {onTryAs && <TryAs role={roleThatCan(group.actions[0], request)} onTryAs={onTryAs} />}
         </div>
       ))}
 
@@ -172,5 +181,14 @@ export function ApprovalFlow({ request, actor, onAction, title = 'Approval' }: A
         )}
       </Dialog>
     </section>
+  );
+}
+
+function TryAs({ role, onTryAs }: { role?: Role; onTryAs: (role: Role) => void }) {
+  if (!role) return null;
+  return (
+    <Button variant="quiet" size="sm" className="ui-approval__try" onClick={() => onTryAs(role)}>
+      Switch to {roleInfo(role).label} to try it
+    </Button>
   );
 }

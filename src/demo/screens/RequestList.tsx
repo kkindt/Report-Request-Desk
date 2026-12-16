@@ -7,7 +7,7 @@ import { Select } from '../../components/Select/Select';
 import { TextField } from '../../components/TextField/TextField';
 import { FilterBar } from '../../patterns/FilterBar/FilterBar';
 import { RequestTable, type TableState } from '../../patterns/TableStates/RequestTable';
-import { can, roleInfo, statusMeta, statusOrder, visibleRequests, type Actor, type ReportRequest, type RequestStatus, waitingOn } from '../../patterns/requests/domain';
+import { can, roleInfo, statusMeta, statusOrder, visibleRequests, type Actor, type ReportRequest, type RequestStatus, type Role, waitingOn } from '../../patterns/requests/domain';
 import { filterRequests, hasActiveFilters, type RequestFilters } from '../../patterns/requests/query';
 
 interface Props {
@@ -15,6 +15,7 @@ interface Props {
   actor: Actor;
   onOpen: (id: string) => void;
   onCreate: () => void;
+  onTryAs: (role: Role) => void;
 }
 
 const waitingText: Record<Actor['role'], string> = {
@@ -24,7 +25,7 @@ const waitingText: Record<Actor['role'], string> = {
   viewer: '',
 };
 
-export function RequestList({ requests, actor, onOpen, onCreate }: Props) {
+export function RequestList({ requests, actor, onOpen, onCreate, onTryAs }: Props) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
   const [simulated, setSimulated] = useState<TableState>('ready');
@@ -54,9 +55,14 @@ export function RequestList({ requests, actor, onOpen, onCreate }: Props) {
           <h1 id="page-title" tabIndex={-1}>Report requests</h1>
           <p className="page-lede">{roleInfo(actor.role).summary}</p>
         </div>
-        <PermissionGate decision={createDecision}>
-          <Button variant="primary" onClick={onCreate}>Create a request</Button>
-        </PermissionGate>
+        <div className="page-header__actions">
+          <PermissionGate decision={createDecision}>
+            <Button variant="primary" onClick={onCreate}>Create a request</Button>
+          </PermissionGate>
+          {!createDecision.allowed && createDecision.mode === 'explain' && (
+            <Button variant="quiet" size="sm" onClick={() => onTryAs('requester')}>Switch to Requester to try it</Button>
+          )}
+        </div>
       </div>
 
       {waiting.length > 0 && (
