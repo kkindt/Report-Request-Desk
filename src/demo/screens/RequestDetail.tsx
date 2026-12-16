@@ -24,6 +24,8 @@ interface Props {
   request?: ReportRequest;
   actor: Actor;
   onEdit: (id: string) => void;
+  /** Starts a new draft from this request. Offered to its requester after a rejection. */
+  onCopy?: (id: string) => void;
   onAction: (id: string, action: WorkflowAction, note: string | undefined, doneText: string) => void;
   /** Without it, no "Switch to … to try it" shortcuts (live mode). */
   onTryAs?: (role: Role) => void;
@@ -31,7 +33,7 @@ interface Props {
 
 const label = (options: Array<{ value: string; label: string }>, value: string) => options.find((o) => o.value === value)?.label ?? value;
 
-export function RequestDetail({ request: raw, actor, onEdit, onAction, onTryAs }: Props) {
+export function RequestDetail({ request: raw, actor, onEdit, onCopy, onAction, onTryAs }: Props) {
   // Shape the record for this role first; if the role can't see it, it is not rendered at all.
   const request = raw ? visibleRequests(actor, [raw])[0] : undefined;
 
@@ -48,6 +50,9 @@ export function RequestDetail({ request: raw, actor, onEdit, onAction, onTryAs }
       </>
     );
   }
+
+  // A rejected request is final, so its requester starts again from a copy.
+  const canCopy = request.status === 'rejected' && request.requester === actor.name && can(actor, 'create').allowed;
 
   const details = (
     <dl className="detail-list">
@@ -80,9 +85,13 @@ export function RequestDetail({ request: raw, actor, onEdit, onAction, onTryAs }
       <p className="back-link"><a href={href({ name: 'list' })}>Back to requests</a></p>
       <div className="page-header">
         <h1 id="page-title" tabIndex={-1}>{request.title}</h1>
-        <PermissionGate decision={can(actor, 'edit', request)}>
-          <Button onClick={() => onEdit(request.id)}>Edit request</Button>
-        </PermissionGate>
+        {canCopy && onCopy ? (
+          <Button variant="primary" onClick={() => onCopy(request.id)}>Copy into a new draft</Button>
+        ) : (
+          <PermissionGate decision={can(actor, 'edit', request)}>
+            <Button onClick={() => onEdit(request.id)}>Edit request</Button>
+          </PermissionGate>
+        )}
       </div>
 
       <div className="detail-layout">

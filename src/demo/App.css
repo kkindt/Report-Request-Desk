@@ -403,3 +403,9 @@
   margin: var(--space-2) 0;
   padding-left: var(--space-5);
 }
+
+.settings section + section {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border);
+}

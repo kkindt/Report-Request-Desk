@@ -6,12 +6,14 @@ import { href } from '../router';
 
 interface Props {
   request?: ReportRequest;
+  /** Starts a new request with this one's details, such as after a rejection. */
+  copyFrom?: ReportRequest;
   actor: Actor;
   onDone: (values: RequestFormValues, submit: boolean) => void;
   onCancel: () => void;
 }
 
-export function RequestEditor({ request, actor, onDone, onCancel }: Props) {
+export function RequestEditor({ request, copyFrom, actor, onDone, onCancel }: Props) {
   const decision = request ? can(actor, 'edit', request) : can(actor, 'create');
 
   if (!decision.allowed) {
@@ -28,20 +30,21 @@ export function RequestEditor({ request, actor, onDone, onCancel }: Props) {
     );
   }
 
+  const source = request ?? copyFrom;
   return (
     <div className="panel">
       <RequestForm
-        title={request ? `Edit ${request.id}` : 'New report request'}
+        title={request ? `Edit ${request.id}` : copyFrom ? `New request from ${copyFrom.id}` : 'New report request'}
         headingId="page-title"
         initialValues={
-          request
+          source
             ? {
-                title: request.title,
-                description: request.description,
-                branch: request.branch,
-                format: request.format,
-                sections: request.sections,
-                neededBy: request.neededBy,
+                title: source.title,
+                description: source.description,
+                branch: source.branch,
+                format: source.format,
+                sections: source.sections,
+                neededBy: source.neededBy,
               }
             : undefined
         }

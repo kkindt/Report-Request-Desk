@@ -4,7 +4,7 @@ import { sampleRequests } from '../patterns/requests/sampleRequests';
 import type { RequestFormValues } from '../patterns/RequestForm/validation';
 
 type Event =
-  | { type: 'create'; values: RequestFormValues; actor: Actor; submit: boolean }
+  | { type: 'create'; values: RequestFormValues; actor: Actor; submit: boolean; from?: string }
   | { type: 'update'; id: string; values: RequestFormValues; actor: Actor; submit: boolean }
   | { type: 'workflow'; id: string; action: WorkflowAction; actor: Actor; note?: string }
   | { type: 'reset' };
@@ -39,7 +39,7 @@ export function reducer(state: ReportRequest[], event: Event): ReportRequest[] {
         updatedOn: today(),
         estimatedHours: 4,
         internalNote: 'New request. Not estimated yet.',
-        history: [{ at: today(), by: event.actor.name, role: event.actor.role, text: 'Created the request' }],
+        history: [{ at: today(), by: event.actor.name, role: event.actor.role, text: event.from ? `Created the request from ${event.from}` : 'Created the request' }],
       };
       return [event.submit ? applyAction(draft, 'submit', event.actor) : draft, ...state];
     }

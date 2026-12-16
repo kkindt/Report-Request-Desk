@@ -241,7 +241,7 @@ export const nextStepText: Record<RequestStatus, string> = {
   in_review: 'A Reviewer checks the request and sends it for approval, or returns it for changes.',
   awaiting_approval: 'An Admin approves or rejects the request, or returns it for changes.',
   approved: 'Nothing left to do. The report can be built.',
-  rejected: 'Nothing left to do. The requester can start a new request.',
+  rejected: 'Nothing left to do. The requester can copy it into a new draft and try again.',
 };
 
 /** Formats an ISO day (2026-12-10) as "Dec 10, 2026", the same way on every screen. */

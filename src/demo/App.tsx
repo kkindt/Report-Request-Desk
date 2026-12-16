@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useToast } from '../components/Toast/Toast';
 import { announce } from '../lib/announce';
-import { RoleSwitcher } from '../patterns/PermissionScreens/RoleSwitcher';
 import { roleInfo, type Actor, type Role } from '../patterns/requests/domain';
 import { href, useRoute, type Route } from './router';
 import { useMode } from './mode';
@@ -11,7 +10,7 @@ import { PermissionsScreen } from './screens/PermissionsScreen';
 import { RequestDetail } from './screens/RequestDetail';
 import { RequestEditor } from './screens/RequestEditor';
 import { RequestList } from './screens/RequestList';
-import { ThemeToggle } from './ThemeToggle';
+import { SettingsScreen } from './screens/SettingsScreen';
 import './App.css';
 
 const titles: Record<Route['name'], string> = {
@@ -21,6 +20,7 @@ const titles: Record<Route['name'], string> = {
   edit: 'Edit request',
   permissions: 'Who can do what',
   help: 'Help',
+  settings: 'Settings',
 };
 
 export function App() {
@@ -99,9 +99,9 @@ export function App() {
             </ul>
           </nav>
           <div className="app-header__tools">
-            {/* In live mode the role is locked, like a signed-in account. */}
-            {!live && <RoleSwitcher role={role} onChange={changeRole} />}
-            <ThemeToggle />
+            <a className="app-help" href={href({ name: 'settings' })} aria-current={route.name === 'settings' ? 'page' : undefined}>
+              Settings
+            </a>
             {/* Help sits in the same place on every screen (WCAG 3.2.6). */}
             <a className="app-help" href={href({ name: 'help' })} aria-current={route.name === 'help' ? 'page' : undefined}>
               Help
@@ -114,7 +114,7 @@ export function App() {
           ) : (
             <>
               Demo only. Every name, branch and number here is invented. You are signed in as <strong>{actor.name}</strong>,{' '}
-              {roleInfo(role).label}.
+              {roleInfo(role).label}. <a href={href({ name: 'settings' })}>Change role</a>
             </>
           )}
         </p>
@@ -129,6 +129,7 @@ export function App() {
             request={requests.find((r) => r.id === route.id)}
             actor={actor}
             onEdit={(id) => navigate({ name: 'edit', id })}
+            onCopy={(id) => navigate({ name: 'new', from: id })}
             onTryAs={live ? undefined : tryAs}
             onAction={(id, action, note, doneText) => {
               dispatch({ type: 'workflow', id, action, actor, note });
@@ -138,15 +139,16 @@ export function App() {
         )}
         {(route.name === 'new' || route.name === 'edit') && (
           <RequestEditor
-            key={route.name === 'edit' ? route.id : 'new'}
+            key={route.name === 'edit' ? route.id : `new-${route.from ?? ''}`}
             request={route.name === 'edit' ? requests.find((r) => r.id === route.id) : undefined}
+            copyFrom={route.name === 'new' && route.from ? requests.find((r) => r.id === route.from) : undefined}
             actor={actor}
             onDone={(values, submit) => {
               if (route.name === 'edit') {
                 dispatch({ type: 'update', id: route.id, values, actor, submit });
                 navigate({ name: 'detail', id: route.id });
               } else {
-                dispatch({ type: 'create', values, actor, submit });
+                dispatch({ type: 'create', values, actor, submit, from: route.from });
                 navigate({ name: 'list' });
               }
               toast.show(submit ? 'Request submitted' : 'Draft saved');
@@ -155,11 +157,12 @@ export function App() {
           />
         )}
         {route.name === 'permissions' && <PermissionsScreen onlyRole={live ? role : undefined} />}
+        {route.name === 'settings' && (
+          <SettingsScreen role={role} onRoleChange={changeRole} mode={mode} onModeChange={changeMode} />
+        )}
         {route.name === 'help' && (
           <HelpScreen
             mode={mode}
-            roleLabel={roleInfo(role).label}
-            onModeChange={changeMode}
             onReset={() => {
               dispatch({ type: 'reset' });
               toast.show('Demo data reset');
