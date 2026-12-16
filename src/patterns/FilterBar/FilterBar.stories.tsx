@@ -10,7 +10,7 @@ import { FilterBar } from './FilterBar';
 function LiveExample() {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
-  const all = useMemo(() => visibleRequests({ role: 'admin', name: 'Morgan Placeholder (demo)' }, sampleRequests), []);
+  const all = useMemo(() => visibleRequests({ role: 'admin', name: 'Morgan Diaz' }, sampleRequests), []);
   const rows = all.filter(
     (r) => (!status || r.status === status) && (!query || r.title.toLowerCase().includes(query.trim().toLowerCase())),
   );

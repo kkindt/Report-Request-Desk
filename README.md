@@ -2,7 +2,7 @@
 
 A small, documented React component library with Storybook, written usage patterns and WCAG 2.2 AA checks, plus one workflow-heavy demo app with role-based permissions.
 
-**Built to WCAG 2.2 AA and checked as listed in the [accessibility statement](docs/accessibility-statement.md). Not yet tested with assistive technology.** All data is invented.
+**Built to WCAG 2.2 AA and checked as listed in the [accessibility statement](docs/accessibility-statement.md). Not yet tested with assistive technology.** All data is invented: 20 sample requests for a made-up distribution business.
 
 - Demo app: [report-request-desk.vercel.app](https://report-request-desk.vercel.app/)
 - Storybook: [report-request-desk.vercel.app/storybook/](https://report-request-desk.vercel.app/storybook/)
@@ -96,7 +96,6 @@ scripts/        axe runner, browser checks, static server
 - A check in real Windows High Contrast mode; only Chromium’s forced-colors emulation was used.
 - An outside accessibility review.
 - Combobox, date picker, drag and drop, rich text and editable grids, left out on purpose.
-- Custom synthetic data. The 20 sample requests are placeholders.
 - A Figma token and component sheet.
 
 ## License

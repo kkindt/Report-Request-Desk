@@ -105,3 +105,15 @@ The Help page has a "Live mode" switch (a button with `aria-pressed`, like the t
 ## 2026-12-16: Guided start on the request list
 
 In demo mode the list opens with a dismissible info banner listing the four-step flow, so a first-time visitor doesn't have to find the Help page. Dismissing it moves focus to the page heading and is remembered for the tab.
+
+## 2026-12-16: Settings tab
+
+The role switcher and theme toggle moved out of the header into a Settings screen, with live mode (moved from Help). The header now holds navigation, Settings and Help, which saves about 45 px on a phone and gives later settings a home. Help stays the last header link on every screen (3.2.6). The demo notice keeps a "Change role" link, and the "Switch to … to try it" buttons still switch role in place.
+
+## 2026-12-16: Copy a rejected request
+
+A rejection is final, so its requester gets "Copy into a new draft" instead of a locked Edit button. The new draft opens with the rejected request's details (3.3.7 Redundant Entry), and its history says which request it came from.
+
+## 2026-12-16: Sample data reads like a real product
+
+The 20 requests now have hand-written titles, descriptions and internal notes for a made-up distribution business, and the people have ordinary invented names without "(demo)". Statuses, IDs and dates are unchanged, so tests and flows behave the same. The data is still fictional and resembles no real company; demo mode still says so on every screen.

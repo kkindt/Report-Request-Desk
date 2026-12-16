@@ -29,9 +29,9 @@ Limits worth knowing: jsdom does not do layout or real focus trapping, so dialog
 | 2.4.11 Focus Not Obscured (Minimum) | AA | The header is sticky only on screens at least 1024 px wide and 640 px tall. `scroll-padding-top` is set from the header height token. Dialogs are modal, so nothing behind them takes focus. | Browser checks: 31 tab stops on the request list, none covered by the header | Met (scripted walk only) |
 | 2.5.7 Dragging Movements | AA | Nothing in scope uses dragging. Drag and drop is out of scope. | Review | Met |
 | 2.5.8 Target Size (Minimum) | AA | Every control is at least 24 by 24 px; buttons, inputs, tabs and pagination are 44 px. Checkbox and radio rows are 44 px tall. Inline links in sentences are exempt. | Browser checks measure every control on four screens | Met |
-| 3.2.6 Consistent Help | A | The Help link sits in the same place in the header on every demo screen. | Screenshots | Met |
+| 3.2.6 Consistent Help | A | The Help link sits in the same place in the header (last, after Settings) on every demo screen. | Screenshots | Met |
 | 3.3.7 Redundant Entry | A | The request form holds every step in one state object; values survive a failed submit and moving between steps. Editing a draft starts with its saved values. | Unit test on RequestForm | Met |
-| 3.3.8 Accessible Authentication (Minimum) | AA | The demo has no sign-in. A role switcher stands in for it. | Documented | Not applicable |
+| 3.3.8 Accessible Authentication (Minimum) | AA | The demo has no sign-in. A role switcher in Settings stands in for it. | Documented | Not applicable |
 
 ## Established criteria that needed the same care
 

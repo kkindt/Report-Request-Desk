@@ -14,7 +14,7 @@ function renderApp() {
 describe('Live mode', () => {
   beforeEach(() => {
     sessionStorage.clear();
-    window.location.hash = '#/help';
+    window.location.hash = '#/settings';
   });
 
   it('locks the role and hides demo aids, and can be turned off again', async () => {
@@ -33,5 +33,31 @@ describe('Live mode', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Live mode' }));
     expect(screen.getByRole('combobox', { name: 'View as' })).toBeInTheDocument();
+  });
+});
+
+describe('Copy a rejected request', () => {
+  beforeEach(() => sessionStorage.clear());
+
+  it('starts a new draft with the rejected request’s details', async () => {
+    sessionStorage.setItem('rrd-role', 'requester');
+    window.location.hash = '#/requests/REQ-104';
+    renderApp();
+    await userEvent.click(screen.getByRole('button', { name: 'Copy into a new draft' }));
+    expect(await screen.findByRole('heading', { name: 'New request from REQ-104' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /Report title/ })).toHaveValue('Product mix by season');
+  });
+});
+
+describe('Settings', () => {
+  beforeEach(() => sessionStorage.clear());
+
+  it('holds the role switcher and theme toggle, not the header', () => {
+    window.location.hash = '#/settings';
+    renderApp();
+    const header = screen.getByRole('banner');
+    expect(header.querySelector('select')).toBeNull();
+    expect(screen.getByRole('combobox', { name: 'View as' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Dark theme' })).toBeInTheDocument();
   });
 });

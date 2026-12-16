@@ -14,7 +14,7 @@ function setup(actor: Actor) {
 
 describe('ApprovalFlow', () => {
   it('shows a Reviewer the Admin-only actions with the reason, and blocks them', async () => {
-    const onAction = setup({ role: 'reviewer', name: 'Riley Sample (demo)' });
+    const onAction = setup({ role: 'reviewer', name: 'Riley Novak' });
     const approve = screen.getByRole('button', { name: 'Approve request' });
     expect(approve).toHaveAttribute('aria-disabled', 'true');
     expect(approve).toHaveAccessibleDescription(/Only an Admin can approve or reject/);
@@ -24,7 +24,7 @@ describe('ApprovalFlow', () => {
   });
 
   it('asks an Admin for a reason before rejecting', async () => {
-    const onAction = setup({ role: 'admin', name: 'Morgan Placeholder (demo)' });
+    const onAction = setup({ role: 'admin', name: 'Morgan Diaz' });
     await userEvent.click(screen.getByRole('button', { name: 'Reject request' }));
     const dialog = screen.getByRole('dialog', { name: 'Reject request?' });
     const confirm = screen.getAllByRole('button', { name: 'Reject request' }).find((b) => dialog.contains(b))!;
@@ -40,14 +40,14 @@ describe('ApprovalFlow', () => {
 describe('ApprovalFlow outcomes and locked actions', () => {
   it('shows a rejected request as rejected, not as all done', () => {
     const rejected = sampleRequests.find((r) => r.status === 'rejected')!;
-    const actor: Actor = { role: 'admin', name: 'Morgan Placeholder (demo)' };
+    const actor: Actor = { role: 'admin', name: 'Morgan Diaz' };
     render(<ApprovalFlow request={visibleRequests(actor, [rejected])[0]} actor={actor} onAction={vi.fn()} />);
     const steps = screen.getAllByRole('listitem');
     expect(steps[3]).toHaveTextContent('DecisionRejected');
   });
 
   it('gives locked actions that share a reason one reason line', () => {
-    setup({ role: 'reviewer', name: 'Riley Sample (demo)' });
+    setup({ role: 'reviewer', name: 'Riley Novak' });
     const approve = screen.getByRole('button', { name: 'Approve request' });
     const reject = screen.getByRole('button', { name: 'Reject request' });
     expect(approve.getAttribute('aria-describedby')).toBe(reject.getAttribute('aria-describedby'));
@@ -58,7 +58,7 @@ describe('ApprovalFlow outcomes and locked actions', () => {
 describe('ApprovalFlow demo role shortcut', () => {
   it('offers to switch to a role that can take the locked actions', async () => {
     const onTryAs = vi.fn();
-    const actor: Actor = { role: 'reviewer', name: 'Riley Sample (demo)' };
+    const actor: Actor = { role: 'reviewer', name: 'Riley Novak' };
     render(<ApprovalFlow request={visibleRequests(actor, [awaiting])[0]} actor={actor} onAction={vi.fn()} onTryAs={onTryAs} />);
     await userEvent.click(screen.getByRole('button', { name: 'Switch to Admin to try it' }));
     expect(onTryAs).toHaveBeenCalledWith('admin');

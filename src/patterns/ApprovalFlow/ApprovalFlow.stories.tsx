@@ -29,7 +29,7 @@ const meta = preview.meta({
   title: 'Patterns/Approval workflow',
   component: ApprovalFlow,
   decorators: [(Story) => <ToastProvider><div style={{ maxWidth: '32rem' }}><Story /></div></ToastProvider>],
-  args: { request: byStatus('in_review'), actor: { role: 'reviewer', name: 'Riley Sample (demo)' }, onAction: () => {} },
+  args: { request: byStatus('in_review'), actor: { role: 'reviewer', name: 'Riley Novak' }, onAction: () => {} },
 });
 
 export const RequesterSubmitsDraft = meta.story({ name: 'Requester: submit a draft', render: () => <Live as="requester" start={byStatus('draft')} /> });

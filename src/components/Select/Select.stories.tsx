@@ -2,9 +2,9 @@ import preview from '../../../.storybook/preview';
 import { Select } from './Select';
 
 const options = [
-  { value: 'north', label: 'North Branch (sample)' },
-  { value: 'south', label: 'South Branch (sample)' },
-  { value: 'east', label: 'East Branch (sample)' },
+  { value: 'north', label: 'North branch' },
+  { value: 'south', label: 'South branch' },
+  { value: 'east', label: 'East branch' },
 ];
 
 const meta = preview.meta({

@@ -14,7 +14,7 @@ export const Prefilled = meta.story({
   args: {
     title: 'Edit REQ-101',
     initialValues: {
-      title: 'Weekly volume by branch (sample 01)',
+      title: 'Weekly order volume by branch',
       description: 'Invented request for the demo with placeholder figures.',
       branch: 'north',
       format: 'table',
