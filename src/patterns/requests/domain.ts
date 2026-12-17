@@ -45,26 +45,35 @@ export const formatLabels: Record<ReportFormat, string> = {
   both: 'Table and chart',
 };
 
-export const sectionOptions = [
+export const sectionOptions: Option[] = [
   { value: 'totals', label: 'Totals by period' },
   { value: 'trend', label: 'Trend over time' },
   { value: 'breakdown', label: 'Breakdown by branch' },
   { value: 'notes', label: 'Written notes' },
 ];
 
-export const neededByOptions = [
+export const neededByOptions: Option[] = [
   { value: 'this-week', label: 'This week' },
   { value: 'two-weeks', label: 'Within two weeks' },
   { value: 'this-month', label: 'This month' },
   { value: 'no-rush', label: 'No fixed date' },
 ];
 
-export const branchOptions = [
+export const branchOptions: Option[] = [
   { value: 'north', label: 'North branch' },
   { value: 'south', label: 'South branch' },
   { value: 'east', label: 'East branch' },
   { value: 'west', label: 'West branch' },
 ];
+
+export interface Option {
+  value: string;
+  label: string;
+}
+
+/** The label for a stored option value, such as "north" → "North branch". Unknown values fall back. */
+export const optionLabel = (options: Option[], value: string, fallback = value): string =>
+  options.find((o) => o.value === value)?.label ?? fallback;
 
 export interface HistoryEntry {
   at: string;
@@ -98,15 +107,11 @@ export const internalFields = ['estimatedHours', 'internalNote'] as const;
 export type VisibleRequest = Omit<ReportRequest, (typeof internalFields)[number]> &
   Partial<Pick<ReportRequest, (typeof internalFields)[number]>>;
 
-export type RequestAction =
-  | 'create'
-  | 'edit'
-  | 'submit'
-  | 'sendForApproval'
-  | 'returnToRequester'
-  | 'approve'
-  | 'reject'
-  | 'viewInternal';
+/** The steps that move a request from one status to another. */
+export type WorkflowAction = 'submit' | 'sendForApproval' | 'returnToRequester' | 'approve' | 'reject';
+
+/** Everything the policy decides on: the workflow steps plus creating, editing and seeing internal fields. */
+export type RequestAction = WorkflowAction | 'create' | 'edit' | 'viewInternal';
 
 export interface Actor {
   role: Role;
@@ -198,15 +203,13 @@ export function visibleRequests(actor: Actor, all: ReportRequest[]): VisibleRequ
   return can(actor, 'viewInternal').allowed ? rows : rows.map((row) => redact(row, internalFields));
 }
 
-const transitions: Partial<Record<RequestAction, { to: RequestStatus; text: string }>> = {
+const transitions: Record<WorkflowAction, { to: RequestStatus; text: string }> = {
   submit: { to: 'in_review', text: 'Submitted the request' },
   sendForApproval: { to: 'awaiting_approval', text: 'Checked the request and sent it for approval' },
   returnToRequester: { to: 'draft', text: 'Returned the request for changes' },
   approve: { to: 'approved', text: 'Approved the request' },
   reject: { to: 'rejected', text: 'Rejected the request' },
 };
-
-export type WorkflowAction = 'submit' | 'sendForApproval' | 'returnToRequester' | 'approve' | 'reject';
 
 /** Applies a workflow step. Throws if the actor is not allowed, so the UI can never skip the policy. */
 export function applyAction(
@@ -218,7 +221,7 @@ export function applyAction(
 ): ReportRequest {
   const decision = can(actor, action, request);
   if (!decision.allowed) throw new Error(`${actor.role} cannot ${action} request ${request.id}`);
-  const step = transitions[action]!;
+  const step = transitions[action];
   return {
     ...request,
     status: step.to,

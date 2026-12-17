@@ -1,5 +1,4 @@
 import { Button } from '../../components/Button/Button';
-import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { PermissionGate } from '../../components/PermissionGate/PermissionGate';
 import { Tabs } from '../../components/Tabs/Tabs';
 import { ApprovalFlow } from '../../patterns/ApprovalFlow/ApprovalFlow';
@@ -10,6 +9,7 @@ import {
   formatDay,
   formatLabels,
   neededByOptions,
+  optionLabel,
   roleInfo,
   sectionOptions,
   visibleRequests,
@@ -18,7 +18,7 @@ import {
   type Role,
   type WorkflowAction,
 } from '../../patterns/requests/domain';
-import { href } from '../router';
+import { BackLink, NoAccessPage, PageTitle } from '../page';
 
 interface Props {
   request?: ReportRequest;
@@ -31,23 +31,15 @@ interface Props {
   onTryAs?: (role: Role) => void;
 }
 
-const label = (options: Array<{ value: string; label: string }>, value: string) => options.find((o) => o.value === value)?.label ?? value;
-
 export function RequestDetail({ request: raw, actor, onEdit, onCopy, onAction, onTryAs }: Props) {
   // Shape the record for this role first; if the role can't see it, it is not rendered at all.
   const request = raw ? visibleRequests(actor, [raw])[0] : undefined;
 
   if (!request) {
     return (
-      <>
-        <p className="back-link"><a href={href({ name: 'list' })}>Back to requests</a></p>
-        <h1 id="page-title" tabIndex={-1}>Request not available</h1>
-        <div className="panel">
-          <EmptyState kind="no-permission" title={`${roleInfo(actor.role).label}s can’t see this request`} headingLevel={2}>
-            <p>It may not exist, or your role may not have access to it. Go back to the list to see the requests you can open.</p>
-          </EmptyState>
-        </div>
-      </>
+      <NoAccessPage title="Request not available" heading={`${roleInfo(actor.role).label}s can’t see this request`}>
+        <p>It may not exist, or your role may not have access to it. Go back to the list to see the requests you can open.</p>
+      </NoAccessPage>
     );
   }
 
@@ -58,10 +50,10 @@ export function RequestDetail({ request: raw, actor, onEdit, onCopy, onAction, o
     <dl className="detail-list">
       <div><dt>Request ID</dt><dd className="mono">{request.id}</dd></div>
       <div><dt>Requester</dt><dd>{request.requester}</dd></div>
-      <div><dt>Branch</dt><dd>{label(branchOptions, request.branch)}</dd></div>
+      <div><dt>Branch</dt><dd>{optionLabel(branchOptions, request.branch)}</dd></div>
       <div><dt>Format</dt><dd>{formatLabels[request.format]}</dd></div>
-      <div><dt>Sections</dt><dd>{request.sections.map((s) => label(sectionOptions, s)).join(', ')}</dd></div>
-      <div><dt>Needed by</dt><dd>{label(neededByOptions, request.neededBy)}</dd></div>
+      <div><dt>Sections</dt><dd>{request.sections.map((s) => optionLabel(sectionOptions, s)).join(', ')}</dd></div>
+      <div><dt>Needed by</dt><dd>{optionLabel(neededByOptions, request.neededBy)}</dd></div>
       <div className="detail-list__wide"><dt>Description</dt><dd>{request.description}</dd></div>
     </dl>
   );
@@ -82,9 +74,9 @@ export function RequestDetail({ request: raw, actor, onEdit, onCopy, onAction, o
 
   return (
     <>
-      <p className="back-link"><a href={href({ name: 'list' })}>Back to requests</a></p>
+      <BackLink />
       <div className="page-header">
-        <h1 id="page-title" tabIndex={-1}>{request.title}</h1>
+        <PageTitle>{request.title}</PageTitle>
         {canCopy && onCopy ? (
           <Button variant="primary" onClick={() => onCopy(request.id)}>Copy into a new draft</Button>
         ) : (

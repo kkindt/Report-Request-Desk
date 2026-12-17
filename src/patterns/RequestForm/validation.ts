@@ -1,5 +1,5 @@
 import type { FieldError } from '../../components/ErrorSummary/ErrorSummary';
-import type { ReportFormat } from '../requests/domain';
+import type { ReportFormat, ReportRequest } from '../requests/domain';
 
 export interface RequestFormValues {
   title: string;
@@ -63,4 +63,31 @@ export function validateStep(step: FormStep, values: RequestFormValues): FieldEr
     const message = validateField(field, values);
     return message ? [{ fieldId: fieldIds[field], message }] : [];
   });
+}
+
+/** The form fields a request carries, so a request and the form can be converted both ways. */
+type RequestFields = Pick<ReportRequest, keyof RequestFormValues>;
+
+/** Fills the form from an existing request, to edit it or copy it into a new draft. */
+export function toFormValues(request: RequestFields): RequestFormValues {
+  return {
+    title: request.title,
+    description: request.description,
+    branch: request.branch,
+    format: request.format,
+    sections: request.sections,
+    neededBy: request.neededBy,
+  };
+}
+
+/** Turns valid form values into request fields: text trimmed, and a format always set. */
+export function fromFormValues(values: RequestFormValues): RequestFields {
+  return {
+    title: values.title.trim(),
+    description: values.description.trim(),
+    branch: values.branch,
+    format: values.format || 'table',
+    sections: values.sections,
+    neededBy: values.neededBy,
+  };
 }

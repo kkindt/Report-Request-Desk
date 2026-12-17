@@ -6,7 +6,7 @@ import { RadioGroup } from '../../components/RadioGroup/RadioGroup';
 import { Select } from '../../components/Select/Select';
 import { Stepper } from '../../components/Stepper/Stepper';
 import { TextArea, TextField } from '../../components/TextField/TextField';
-import { branchOptions, formatLabels, neededByOptions, sectionOptions, type ReportFormat } from '../requests/domain';
+import { branchOptions, formatLabels, neededByOptions, optionLabel, sectionOptions, type Option, type ReportFormat } from '../requests/domain';
 import { emptyRequest, fieldIds, validateStep, type FormStep, type RequestFormValues } from './validation';
 import './RequestForm.css';
 
@@ -27,8 +27,8 @@ export interface RequestFormProps {
   headingId?: string;
 }
 
-const label = (options: Array<{ value: string; label: string }>, value: string) =>
-  options.find((o) => o.value === value)?.label ?? 'Not given';
+const notGiven = 'Not given';
+const label = (options: Option[], value: string) => optionLabel(options, value, notGiven);
 
 /**
  * A three-step request form. One state object holds every step's values,
@@ -167,13 +167,13 @@ export function RequestForm({
       {step.id === 'review' && (
         <dl className="ui-summary-list">
           {[
-            { term: 'Report title', value: values.title || 'Not given', step: 0 },
-            { term: 'Description', value: values.description || 'Not given', step: 0 },
+            { term: 'Report title', value: values.title || notGiven, step: 0 },
+            { term: 'Description', value: values.description || notGiven, step: 0 },
             { term: 'Branch', value: label(branchOptions, values.branch), step: 0 },
-            { term: 'Format', value: values.format ? formatLabels[values.format] : 'Not given', step: 1 },
+            { term: 'Format', value: values.format ? formatLabels[values.format] : notGiven, step: 1 },
             {
               term: 'Sections',
-              value: values.sections.length ? values.sections.map((s) => label(sectionOptions, s)).join(', ') : 'Not given',
+              value: values.sections.length ? values.sections.map((s) => label(sectionOptions, s)).join(', ') : notGiven,
               step: 1,
             },
             { term: 'Needed by', value: label(neededByOptions, values.neededBy), step: 1 },

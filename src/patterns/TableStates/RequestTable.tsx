@@ -6,7 +6,7 @@ import { DataTable, type Column, type SortState } from '../../components/DataTab
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { Pagination } from '../../components/Pagination/Pagination';
 import { StatusBadge } from '../../components/StatusBadge/StatusBadge';
-import { branchOptions, formatDay, statusMeta, type VisibleRequest } from '../requests/domain';
+import { branchOptions, formatDay, optionLabel, statusMeta, type VisibleRequest } from '../requests/domain';
 import { pageOf, sortRows } from '../requests/query';
 
 export type TableState = 'ready' | 'loading' | 'error';
@@ -30,8 +30,7 @@ export interface RequestTableProps {
   caption?: string;
 }
 
-const branchLabel = (value: string) => branchOptions.find((b) => b.value === value)?.label ?? value;
-
+const branchLabel = (value: string) => optionLabel(branchOptions, value);
 
 /**
  * The request table with all of its states: loading, error with retry,
@@ -56,7 +55,6 @@ export function RequestTable({
   const [sort, setSort] = useState<SortState | null>({ columnId: 'updated', direction: 'descending' });
 
   const showInternal = requests.some((r) => r.estimatedHours !== undefined);
-
 
   if (state === 'error') {
     return (

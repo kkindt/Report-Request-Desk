@@ -1,4 +1,4 @@
-import { applyAction, can, roleThatCan, visibleRequests, waitingOn, type Actor } from './domain';
+import { applyAction, branchOptions, can, optionLabel, roleThatCan, visibleRequests, waitingOn, type Actor } from './domain';
 import { sampleRequests } from './sampleRequests';
 
 const viewer: Actor = { role: 'viewer', name: 'Vic Romero' };
@@ -90,5 +90,13 @@ describe('returning a request for changes', () => {
   it('does not let an Admin return a request that is still in review', () => {
     const inReview = sampleRequests.find((r) => r.status === 'in_review')!;
     expect(can(admin, 'returnToRequester', inReview)).toEqual({ allowed: false, mode: 'hide' });
+  });
+});
+
+describe('optionLabel', () => {
+  it('finds the label for a value, and falls back for an unknown one', () => {
+    expect(optionLabel(branchOptions, 'north')).toBe('North branch');
+    expect(optionLabel(branchOptions, 'moon')).toBe('moon');
+    expect(optionLabel(branchOptions, '', 'Not given')).toBe('Not given');
   });
 });

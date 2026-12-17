@@ -10,13 +10,14 @@ import {
   nextStepText,
   roleInfo,
   roleThatCan,
-  type Role,
   statusMeta,
   type Actor,
+  type Role,
   type VisibleRequest,
   type WorkflowAction,
 } from '../requests/domain';
 import { LockIcon } from '../../lib/icons';
+import type { Decision } from '../../lib/permissions';
 import './ApprovalFlow.css';
 
 export interface ApprovalFlowProps {
@@ -48,13 +49,21 @@ const stagesFor = (status: VisibleRequest['status']) => [
 const stageIndex = (status: VisibleRequest['status']) =>
   ({ draft: 0, in_review: 1, awaiting_approval: 2, approved: 4, rejected: 4 })[status];
 
-/** Actions that need a note, and what the note is for. */
-const noteActions: Partial<Record<WorkflowAction, { label: string; hint: string; required: boolean }>> = {
-  returnToRequester: { label: 'What needs to change?', hint: 'The requester sees this note.', required: true },
-  reject: { label: 'Reason for rejecting', hint: 'The requester sees this reason.', required: true },
-  approve: { label: 'Note for the requester', hint: 'Optional.', required: false },
+interface NoteRule {
+  label: string;
+  hint: string;
+  /** The error shown when a required note is left empty. Only required notes have one. */
+  missing?: string;
+}
+
+/** Actions that take a note, and what the note is for. */
+const noteActions: Partial<Record<WorkflowAction, NoteRule>> = {
+  returnToRequester: { label: 'What needs to change?', hint: 'The requester sees this note.', missing: 'Say what needs to change' },
+  reject: { label: 'Reason for rejecting', hint: 'The requester sees this reason.', missing: 'Enter a reason for rejecting the request' },
+  approve: { label: 'Note for the requester', hint: 'Optional.' },
 };
 
+/** The order buttons appear in, primary step first, and how each looks. */
 const order: Array<{ action: WorkflowAction; variant: ButtonVariant }> = [
   { action: 'submit', variant: 'primary' },
   { action: 'sendForApproval', variant: 'primary' },
@@ -78,15 +87,8 @@ export function ApprovalFlow({ request, actor, onAction, title = 'Approval', onT
   const meta = statusMeta[request.status];
   const decisions = order.map((item) => ({ ...item, decision: can(actor, item.action, request) }));
   const allowed = decisions.filter((d) => d.decision.allowed);
-  // Locked actions that share a reason are shown together with that reason
-  // once, so a role with nothing to do doesn't face a wall of repeated text.
-  const locked: Array<{ reason: string; actions: WorkflowAction[] }> = [];
-  for (const { action, decision } of decisions) {
-    if (decision.allowed || decision.mode !== 'explain') continue;
-    const group = locked.find((g) => g.reason === decision.reason);
-    if (group) group.actions.push(action);
-    else locked.push({ reason: decision.reason, actions: [action] });
-  }
+  const locked = groupByReason(decisions);
+  const noteRule = pending ? noteActions[pending] : undefined;
 
   function open(action: WorkflowAction) {
     setPending(action);
@@ -100,17 +102,14 @@ export function ApprovalFlow({ request, actor, onAction, title = 'Approval', onT
 
   function confirm() {
     if (!pending) return;
-    const noteRule = noteActions[pending];
-    if (noteRule?.required && !note.trim()) {
-      setNoteError(pending === 'reject' ? 'Enter a reason for rejecting the request' : 'Say what needs to change');
+    if (noteRule?.missing && !note.trim()) {
+      setNoteError(noteRule.missing);
       return;
     }
     const action = pending;
     setPending(null);
     onAction(action, note);
   }
-
-  const noteRule = pending ? noteActions[pending] : undefined;
 
   return (
     <section className="ui-approval" aria-labelledby={headingId}>
@@ -171,8 +170,8 @@ export function ApprovalFlow({ request, actor, onAction, title = 'Approval', onT
             id="approval-note"
             label={noteRule.label}
             hint={noteRule.hint}
-            required={noteRule.required}
-            optional={!noteRule.required}
+            required={Boolean(noteRule.missing)}
+            optional={!noteRule.missing}
             value={note}
             onChange={(event) => setNote(event.target.value)}
             error={noteError}
@@ -182,6 +181,22 @@ export function ApprovalFlow({ request, actor, onAction, title = 'Approval', onT
       </Dialog>
     </section>
   );
+}
+
+/**
+ * Locked actions that share a reason are shown together with that reason
+ * once, so a role with nothing to do doesn't face a wall of repeated text.
+ * Hidden actions are left out.
+ */
+function groupByReason(decisions: Array<{ action: WorkflowAction; decision: Decision }>) {
+  const groups: Array<{ reason: string; actions: WorkflowAction[] }> = [];
+  for (const { action, decision } of decisions) {
+    if (decision.allowed || decision.mode !== 'explain') continue;
+    const group = groups.find((g) => g.reason === decision.reason);
+    if (group) group.actions.push(action);
+    else groups.push({ reason: decision.reason, actions: [action] });
+  }
+  return groups;
 }
 
 function TryAs({ role, onTryAs }: { role?: Role; onTryAs: (role: Role) => void }) {

@@ -1,6 +1,6 @@
 import { DataTable, type Column } from '../../components/DataTable/DataTable';
 import { LockIcon, SuccessIcon } from '../../lib/icons';
-import type { Decision } from '../../lib/permissions';
+import { isVisible, type Decision } from '../../lib/permissions';
 import { can, roles, type ReportRequest, type RequestAction, type RequestStatus, type Role } from '../requests/domain';
 import './PermissionScreens.css';
 
@@ -58,11 +58,6 @@ export function PermissionMatrix({ onlyRole }: { onlyRole?: Role } = {}) {
     })),
   ];
   // For one signed-in role, actions it can't even see are left out entirely.
-  const shownRows = onlyRole
-    ? rows.filter((row) => {
-        const decision = decisionFor(row, onlyRole);
-        return decision.allowed || decision.mode === 'explain';
-      })
-    : rows;
+  const shownRows = onlyRole ? rows.filter((row) => isVisible(decisionFor(row, onlyRole))) : rows;
   return <DataTable caption={onlyRole ? `What you can do as ${shown[0].label}` : 'What each role can do'} columns={columns} rows={shownRows} getRowId={(row) => `${row.action}-${row.status ?? 'any'}`} />;
 }

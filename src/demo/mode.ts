@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { roles, type Role } from '../patterns/requests/domain';
+import { readStored, writeStored } from './storage';
 
 /**
  * Demo mode shows everything a visitor needs to explore: the role switcher,
@@ -8,27 +10,34 @@ import { useState } from 'react';
  */
 export type AppMode = 'demo' | 'live';
 
-const storageKey = 'rrd-mode';
+const modeKey = 'rrd-mode';
+const roleKey = 'rrd-role';
 
-function load(): AppMode {
-  try {
-    return sessionStorage.getItem(storageKey) === 'live' ? 'live' : 'demo';
-  } catch {
-    return 'demo';
-  }
-}
-
+/** The app mode, kept for the tab. */
 export function useMode(): [AppMode, (mode: AppMode) => void] {
-  const [mode, setMode] = useState<AppMode>(load);
+  const [mode, setMode] = useState<AppMode>(() => (readStored(modeKey) === 'live' ? 'live' : 'demo'));
   return [
     mode,
     (next) => {
-      try {
-        sessionStorage.setItem(storageKey, next);
-      } catch {
-        // The choice still applies until the tab is reloaded.
-      }
+      writeStored(modeKey, next);
       setMode(next);
+    },
+  ];
+}
+
+const isRole = (value: string | null): value is Role => roles.some((r) => r.id === value);
+
+/** The role the demo is signed in as, kept for the tab. Starts as Requester. */
+export function useRole(): [Role, (role: Role) => void] {
+  const [role, setRole] = useState<Role>(() => {
+    const saved = readStored(roleKey);
+    return isRole(saved) ? saved : 'requester';
+  });
+  return [
+    role,
+    (next) => {
+      writeStored(roleKey, next);
+      setRole(next);
     },
   ];
 }
