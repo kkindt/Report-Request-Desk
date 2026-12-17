@@ -101,18 +101,7 @@
   margin-left: auto;
 }
 
-.app-header__tools .ui-field {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-}
-
-.app-header__tools .ui-field .ui-input {
-  min-width: 9rem;
-}
-
-.app-theme-toggle {
+.app-switch {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -127,11 +116,11 @@
   cursor: pointer;
 }
 
-.app-theme-toggle:hover {
+.app-switch:hover {
   background: var(--surface-neutral);
 }
 
-.app-theme-toggle__track {
+.app-switch__track {
   position: relative;
   width: 2.25rem;
   height: 1.25rem;
@@ -139,7 +128,7 @@
   border-radius: var(--radius-pill);
 }
 
-.app-theme-toggle__thumb {
+.app-switch__thumb {
   position: absolute;
   top: 2px;
   left: 2px;
@@ -150,17 +139,17 @@
   transition: transform var(--duration-fast);
 }
 
-.app-theme-toggle[aria-pressed="true"] .app-theme-toggle__track {
+.app-switch[aria-pressed="true"] .app-switch__track {
   border-color: var(--accent);
 }
 
-.app-theme-toggle[aria-pressed="true"] .app-theme-toggle__thumb {
+.app-switch[aria-pressed="true"] .app-switch__thumb {
   transform: translateX(1rem);
   background: var(--accent);
 }
 
 @media (forced-colors: active) {
-  .app-theme-toggle__thumb {
+  .app-switch__thumb {
     background: CanvasText;
   }
 }
@@ -392,11 +381,6 @@
   .page-header__actions {
     align-items: flex-start;
   }
-}
-
-/* The live mode switch sits in the Help page's flow, not the header. */
-.app-mode-toggle {
-  margin-bottom: var(--space-4);
 }
 
 .guide-steps {

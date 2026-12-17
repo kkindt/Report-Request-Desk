@@ -117,3 +117,14 @@ A rejection is final, so its requester gets "Copy into a new draft" instead of a
 ## 2026-12-16: Sample data reads like a real product
 
 The 20 requests now have hand-written titles, descriptions and internal notes for a made-up distribution business, and the people have ordinary invented names without "(demo)". Statuses, IDs and dates are unchanged, so tests and flows behave the same. The data is still fictional and resembles no real company; demo mode still says so on every screen.
+
+## 2026-12-17: Readability pass
+
+A refactor with no change to what the app or the library does. Repeated code now has one home, so a reader finds each idea in one place:
+
+- `src/demo/storage.ts` wraps Web Storage, so a blocked `sessionStorage` or `localStorage` fails quietly everywhere. The role was the one place that could throw; `useRole` (in `mode.ts`, next to `useMode`) now also ignores a saved value that isn't a real role.
+- `src/demo/page.tsx` holds the page heading (`PageTitle`, `focusPageTitle`), the back link and the "can't open this" page that the detail and editor screens shared.
+- `src/demo/ToggleSwitch.tsx` is the one track-and-thumb switch behind both "Dark theme" and "Live mode". Its CSS class is now `app-switch`, since it is no longer only for the theme.
+- `optionLabel` in the domain replaces three local lookups of an option's label. `toFormValues` and `fromFormValues` sit beside the form's values type, instead of one half in the editor screen and the other in the store.
+- `WorkflowAction` is defined once and `RequestAction` builds on it, so the transition table needs no non-null assertion. In `ApprovalFlow` each note rule carries its own "missing" message, and grouping locked actions by reason is a named function.
+- Removed CSS left over from the header role switcher and the Help-page live switch.

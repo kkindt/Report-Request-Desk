@@ -1,7 +1,8 @@
 import { useEffect, useReducer } from 'react';
 import { applyAction, type Actor, type ReportRequest, type WorkflowAction } from '../patterns/requests/domain';
 import { sampleRequests } from '../patterns/requests/sampleRequests';
-import type { RequestFormValues } from '../patterns/RequestForm/validation';
+import { fromFormValues, type RequestFormValues } from '../patterns/RequestForm/validation';
+import { readStored, writeStored } from './storage';
 
 type Event =
   | { type: 'create'; values: RequestFormValues; actor: Actor; submit: boolean; from?: string }
@@ -11,17 +12,6 @@ type Event =
 
 const storageKey = 'rrd-requests-v1';
 const today = () => new Date().toISOString().slice(0, 10);
-
-function fromValues(values: RequestFormValues): Pick<ReportRequest, 'title' | 'description' | 'branch' | 'format' | 'sections' | 'neededBy'> {
-  return {
-    title: values.title.trim(),
-    description: values.description.trim(),
-    branch: values.branch,
-    format: values.format || 'table',
-    sections: values.sections,
-    neededBy: values.neededBy,
-  };
-}
 
 function nextId(requests: ReportRequest[]): string {
   const max = Math.max(100, ...requests.map((r) => Number(r.id.replace('REQ-', '')) || 0));
@@ -33,7 +23,7 @@ export function reducer(state: ReportRequest[], event: Event): ReportRequest[] {
     case 'create': {
       const draft: ReportRequest = {
         id: nextId(state),
-        ...fromValues(event.values),
+        ...fromFormValues(event.values),
         requester: event.actor.name,
         status: 'draft',
         updatedOn: today(),
@@ -46,7 +36,7 @@ export function reducer(state: ReportRequest[], event: Event): ReportRequest[] {
     case 'update':
       return state.map((r) => {
         if (r.id !== event.id) return r;
-        const updated = { ...r, ...fromValues(event.values), updatedOn: today() };
+        const updated = { ...r, ...fromFormValues(event.values), updatedOn: today() };
         return event.submit ? applyAction(updated, 'submit', event.actor) : updated;
       });
     case 'workflow':
@@ -57,24 +47,19 @@ export function reducer(state: ReportRequest[], event: Event): ReportRequest[] {
 }
 
 function load(): ReportRequest[] {
+  const saved = readStored(storageKey);
+  if (!saved) return sampleRequests;
   try {
-    const saved = sessionStorage.getItem(storageKey);
-    if (saved) return JSON.parse(saved) as ReportRequest[];
+    return JSON.parse(saved) as ReportRequest[];
   } catch {
-    // Storage can be unavailable (private mode); fall back to the sample data.
+    // Saved data that no longer parses is dropped for the sample data.
+    return sampleRequests;
   }
-  return sampleRequests;
 }
 
 /** Requests live in memory and in sessionStorage, so a reload keeps the demo where it was. */
 export function useRequests() {
   const [requests, dispatch] = useReducer(reducer, undefined, load);
-  useEffect(() => {
-    try {
-      sessionStorage.setItem(storageKey, JSON.stringify(requests));
-    } catch {
-      // Ignore: the demo still works without storage.
-    }
-  }, [requests]);
+  useEffect(() => writeStored(storageKey, JSON.stringify(requests)), [requests]);
   return [requests, dispatch] as const;
 }

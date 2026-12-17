@@ -61,3 +61,16 @@ describe('Settings', () => {
     expect(screen.getByRole('button', { name: 'Dark theme' })).toBeInTheDocument();
   });
 });
+
+describe('Remembered role', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    window.location.hash = '#/settings';
+  });
+
+  it('falls back to Requester when the saved role is not a real role', () => {
+    sessionStorage.setItem('rrd-role', 'superuser');
+    renderApp();
+    expect(screen.getByLabelText('View as')).toHaveValue('requester');
+  });
+});

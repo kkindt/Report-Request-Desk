@@ -1,8 +1,7 @@
-import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { RequestForm } from '../../patterns/RequestForm/RequestForm';
-import type { RequestFormValues } from '../../patterns/RequestForm/validation';
+import { toFormValues, type RequestFormValues } from '../../patterns/RequestForm/validation';
 import { can, roleInfo, type Actor, type ReportRequest } from '../../patterns/requests/domain';
-import { href } from '../router';
+import { NoAccessPage, pageTitleId } from '../page';
 
 interface Props {
   request?: ReportRequest;
@@ -18,15 +17,12 @@ export function RequestEditor({ request, copyFrom, actor, onDone, onCancel }: Pr
 
   if (!decision.allowed) {
     return (
-      <>
-        <p className="back-link"><a href={href({ name: 'list' })}>Back to requests</a></p>
-        <h1 id="page-title" tabIndex={-1}>{request ? 'Edit request' : 'New request'}</h1>
-        <div className="panel">
-          <EmptyState kind="no-permission" title={`${roleInfo(actor.role).label}s can’t ${request ? 'edit this request' : 'create requests'}`} headingLevel={2}>
-            <p>{decision.mode === 'explain' ? decision.reason : 'Your role does not have access to this page.'}</p>
-          </EmptyState>
-        </div>
-      </>
+      <NoAccessPage
+        title={request ? 'Edit request' : 'New request'}
+        heading={`${roleInfo(actor.role).label}s can’t ${request ? 'edit this request' : 'create requests'}`}
+      >
+        <p>{decision.mode === 'explain' ? decision.reason : 'Your role does not have access to this page.'}</p>
+      </NoAccessPage>
     );
   }
 
@@ -35,19 +31,8 @@ export function RequestEditor({ request, copyFrom, actor, onDone, onCancel }: Pr
     <div className="panel">
       <RequestForm
         title={request ? `Edit ${request.id}` : copyFrom ? `New request from ${copyFrom.id}` : 'New report request'}
-        headingId="page-title"
-        initialValues={
-          source
-            ? {
-                title: source.title,
-                description: source.description,
-                branch: source.branch,
-                format: source.format,
-                sections: source.sections,
-                neededBy: source.neededBy,
-              }
-            : undefined
-        }
+        headingId={pageTitleId}
+        initialValues={source ? toFormValues(source) : undefined}
         onSubmit={(values) => onDone(values, true)}
         onSaveDraft={(values) => onDone(values, false)}
         onCancel={onCancel}

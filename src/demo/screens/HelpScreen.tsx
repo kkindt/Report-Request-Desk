@@ -1,5 +1,6 @@
 import { Button } from '../../components/Button/Button';
 import type { AppMode } from '../mode';
+import { PageTitle } from '../page';
 import { href } from '../router';
 
 interface Props {
@@ -11,7 +12,7 @@ export function HelpScreen({ mode, onReset }: Props) {
   const live = mode === 'live';
   return (
     <>
-      <h1 id="page-title" tabIndex={-1}>Help</h1>
+      <PageTitle>Help</PageTitle>
       <div className="panel prose">
         {live ? (
           <>

@@ -1,7 +1,9 @@
 import { RoleSwitcher } from '../../patterns/PermissionScreens/RoleSwitcher';
 import { roleInfo, type Role } from '../../patterns/requests/domain';
 import type { AppMode } from '../mode';
+import { PageTitle } from '../page';
 import { ThemeToggle } from '../ThemeToggle';
+import { ToggleSwitch } from '../ToggleSwitch';
 
 interface Props {
   role: Role;
@@ -19,7 +21,7 @@ export function SettingsScreen({ role, onRoleChange, mode, onModeChange }: Props
   const live = mode === 'live';
   return (
     <>
-      <h1 id="page-title" tabIndex={-1}>Settings</h1>
+      <PageTitle>Settings</PageTitle>
       <div className="panel prose settings">
         <section aria-labelledby="settings-role">
           <h2 id="settings-role">Role</h2>
@@ -52,18 +54,7 @@ export function SettingsScreen({ role, onRoleChange, mode, onModeChange }: Props
               ? `Live mode is on. You are locked to the ${roleInfo(role).label} role, and the demo controls are hidden. Turn it off to switch roles again.`
               : `Live mode shows the app as a client would use it: the role is locked to the one you have now (${roleInfo(role).label}), and demo notices, the guided start and demo controls are hidden. You can turn it off here at any time.`}
           </p>
-          <button
-            type="button"
-            className="app-theme-toggle"
-            aria-pressed={live}
-            aria-describedby="mode-desc"
-            onClick={() => onModeChange(live ? 'demo' : 'live')}
-          >
-            <span className="app-theme-toggle__track" aria-hidden="true">
-              <span className="app-theme-toggle__thumb" />
-            </span>
-            Live mode
-          </button>
+          <ToggleSwitch on={live} label="Live mode" aria-describedby="mode-desc" onClick={() => onModeChange(live ? 'demo' : 'live')} />
         </section>
       </div>
     </>

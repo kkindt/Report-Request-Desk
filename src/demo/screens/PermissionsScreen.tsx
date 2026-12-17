@@ -1,12 +1,13 @@
 import { PermissionMatrix } from '../../patterns/PermissionScreens/PermissionMatrix';
 import { roleInfo, roles, type Role } from '../../patterns/requests/domain';
+import { PageTitle } from '../page';
 
 /** All four roles in demo mode; only the signed-in role in live mode. */
 export function PermissionsScreen({ onlyRole }: { onlyRole?: Role }) {
   const shown = onlyRole ? [roleInfo(onlyRole)] : roles;
   return (
     <>
-      <h1 id="page-title" tabIndex={-1}>{onlyRole ? 'What you can do' : 'Who can do what'}</h1>
+      <PageTitle>{onlyRole ? 'What you can do' : 'Who can do what'}</PageTitle>
       <p className="page-lede">
         {onlyRole
           ? 'The actions your role can take, and the ones you will see locked with a reason.'

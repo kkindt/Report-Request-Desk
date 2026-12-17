@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useToast } from '../components/Toast/Toast';
 import { announce } from '../lib/announce';
 import { roleInfo, type Actor, type Role } from '../patterns/requests/domain';
+import { useMode, useRole, type AppMode } from './mode';
+import { focusPageTitle } from './page';
 import { href, useRoute, type Route } from './router';
-import { useMode } from './mode';
 import { useRequests } from './store';
 import { HelpScreen } from './screens/HelpScreen';
 import { PermissionsScreen } from './screens/PermissionsScreen';
@@ -26,7 +27,7 @@ const titles: Record<Route['name'], string> = {
 export function App() {
   const [route, navigate] = useRoute();
   const [requests, dispatch] = useRequests();
-  const [role, setRole] = useState<Role>(() => (sessionStorage.getItem('rrd-role') as Role | null) ?? 'requester');
+  const [role, setRole] = useRole();
   const actor: Actor = { role, name: roleInfo(role).person };
   const toast = useToast();
   const [mode, setMode] = useMode();
@@ -39,7 +40,7 @@ export function App() {
       return;
     }
     // After a route change, start reading and tabbing from the new page's heading.
-    document.getElementById('page-title')?.focus();
+    focusPageTitle();
     // Runs on each route change by design; the route itself is not read here.
     // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [route]);
@@ -50,7 +51,7 @@ export function App() {
     document.title = documentTitle;
   }, [documentTitle]);
 
-  function changeMode(next: 'demo' | 'live') {
+  function changeMode(next: AppMode) {
     setMode(next);
     announce(
       next === 'live'
@@ -61,7 +62,6 @@ export function App() {
 
   function changeRole(next: Role) {
     setRole(next);
-    sessionStorage.setItem('rrd-role', next);
     announce(`Now viewing as ${roleInfo(next).label}. The page has updated for this role.`);
   }
 
@@ -69,14 +69,23 @@ export function App() {
   // disappear for the new role, so focus moves to the page heading.
   function tryAs(next: Role) {
     changeRole(next);
-    requestAnimationFrame(() => document.getElementById('page-title')?.focus());
+    requestAnimationFrame(focusPageTitle);
   }
+  // Live mode has no role shortcuts: screens leave them out when this is undefined.
+  const onTryAs = live ? undefined : tryAs;
 
   const navLinks: Array<{ route: Route; label: string }> = [
     { route: { name: 'list' }, label: 'Requests' },
     { route: { name: 'permissions' }, label: live ? 'What you can do' : 'Who can do what' },
   ];
-  const current = route.name === 'detail' || route.name === 'edit' || route.name === 'new' ? 'list' : route.name;
+  // Help stays last, so it sits in the same place on every screen (WCAG 3.2.6).
+  const toolLinks: Array<{ route: Route; label: string }> = [
+    { route: { name: 'settings' }, label: 'Settings' },
+    { route: { name: 'help' }, label: 'Help' },
+  ];
+  // Screens under the request list keep "Requests" marked as the current section.
+  const section = route.name === 'detail' || route.name === 'edit' || route.name === 'new' ? 'list' : route.name;
+  const currentIf = (name: Route['name']) => (section === name ? 'page' : undefined);
 
   return (
     <>
@@ -91,7 +100,7 @@ export function App() {
             <ul>
               {navLinks.map((link) => (
                 <li key={link.route.name}>
-                  <a href={href(link.route)} aria-current={current === link.route.name ? 'page' : undefined}>
+                  <a href={href(link.route)} aria-current={currentIf(link.route.name)}>
                     {link.label}
                   </a>
                 </li>
@@ -99,13 +108,11 @@ export function App() {
             </ul>
           </nav>
           <div className="app-header__tools">
-            <a className="app-help" href={href({ name: 'settings' })} aria-current={route.name === 'settings' ? 'page' : undefined}>
-              Settings
-            </a>
-            {/* Help sits in the same place on every screen (WCAG 3.2.6). */}
-            <a className="app-help" href={href({ name: 'help' })} aria-current={route.name === 'help' ? 'page' : undefined}>
-              Help
-            </a>
+            {toolLinks.map((link) => (
+              <a key={link.route.name} className="app-help" href={href(link.route)} aria-current={currentIf(link.route.name)}>
+                {link.label}
+              </a>
+            ))}
           </div>
         </div>
         <p className="app-notice">
@@ -122,7 +129,7 @@ export function App() {
 
       <main id="main" className="app-main" tabIndex={-1}>
         {route.name === 'list' && (
-          <RequestList requests={requests} actor={actor} onOpen={(id) => navigate({ name: 'detail', id })} onCreate={() => navigate({ name: 'new' })} onTryAs={live ? undefined : tryAs} demo={!live} />
+          <RequestList requests={requests} actor={actor} onOpen={(id) => navigate({ name: 'detail', id })} onCreate={() => navigate({ name: 'new' })} onTryAs={onTryAs} demo={!live} />
         )}
         {route.name === 'detail' && (
           <RequestDetail
@@ -130,7 +137,7 @@ export function App() {
             actor={actor}
             onEdit={(id) => navigate({ name: 'edit', id })}
             onCopy={(id) => navigate({ name: 'new', from: id })}
-            onTryAs={live ? undefined : tryAs}
+            onTryAs={onTryAs}
             onAction={(id, action, note, doneText) => {
               dispatch({ type: 'workflow', id, action, actor, note });
               toast.show(doneText);

@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { href } from '../router';
 import { Alert } from '../../components/Alert/Alert';
 import { Button } from '../../components/Button/Button';
 import { PermissionGate } from '../../components/PermissionGate/PermissionGate';
@@ -9,7 +8,10 @@ import { TextField } from '../../components/TextField/TextField';
 import { FilterBar } from '../../patterns/FilterBar/FilterBar';
 import { RequestTable, type TableState } from '../../patterns/TableStates/RequestTable';
 import { can, roleInfo, statusMeta, statusOrder, visibleRequests, type Actor, type ReportRequest, type RequestStatus, type Role, waitingOn } from '../../patterns/requests/domain';
-import { filterRequests, hasActiveFilters, type RequestFilters } from '../../patterns/requests/query';
+import { filterRequests, hasActiveFilters } from '../../patterns/requests/query';
+import { focusPageTitle, PageTitle } from '../page';
+import { href } from '../router';
+import { readStored, writeStored } from '../storage';
 
 interface Props {
   requests: ReportRequest[];
@@ -22,7 +24,15 @@ interface Props {
   demo?: boolean;
 }
 
-const waitingText: Record<Actor['role'], string> = {
+const guideKey = 'rrd-guide-dismissed';
+
+const tableStateOptions: Array<{ value: TableState; label: string }> = [
+  { value: 'ready', label: 'Loaded' },
+  { value: 'loading', label: 'Loading' },
+  { value: 'error', label: 'Failed to load' },
+];
+
+const waitingText: Record<Role, string> = {
   requester: 'Drafts you haven’t submitted yet.',
   reviewer: 'Submitted requests that need checking.',
   admin: 'Checked requests that need your decision.',
@@ -31,37 +41,26 @@ const waitingText: Record<Actor['role'], string> = {
 
 export function RequestList({ requests, actor, onOpen, onCreate, onTryAs, demo = true }: Props) {
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<RequestStatus | ''>('');
   const [simulated, setSimulated] = useState<TableState>('ready');
-  const [guideOpen, setGuideOpen] = useState(() => {
-    try {
-      return sessionStorage.getItem('rrd-guide-dismissed') !== 'yes';
-    } catch {
-      return true;
-    }
-  });
+  const [guideOpen, setGuideOpen] = useState(() => readStored(guideKey) !== 'yes');
 
   function dismissGuide() {
     setGuideOpen(false);
-    try {
-      sessionStorage.setItem('rrd-guide-dismissed', 'yes');
-    } catch {
-      // Dismissed for this visit only.
-    }
-    document.getElementById('page-title')?.focus();
+    writeStored(guideKey, 'yes');
+    focusPageTitle();
   }
 
   // Data a role must not see is removed here, before anything renders.
   const visible = useMemo(() => visibleRequests(actor, requests), [actor, requests]);
-  const filters: RequestFilters = { query, status: status as RequestStatus | '' };
-  const filtered = useMemo(() => filterRequests(visible, { query, status: status as RequestStatus | '' }), [visible, query, status]);
-
-  const active = hasActiveFilters(filters);
+  const filtered = useMemo(() => filterRequests(visible, { query, status }), [visible, query, status]);
+  const active = hasActiveFilters({ query, status });
   // What this role should do next, worked out from the same policy as the buttons.
   const waiting = useMemo(() => waitingOn(actor, visible), [actor, visible]);
   const waitingStatus = waiting[0]?.status;
   const showingQueue = Boolean(waitingStatus) && status === waitingStatus && !query;
   const createDecision = can(actor, 'create');
+  const createExplained = !createDecision.allowed && createDecision.mode === 'explain';
 
   function clear() {
     setQuery('');
@@ -73,14 +72,14 @@ export function RequestList({ requests, actor, onOpen, onCreate, onTryAs, demo =
     <>
       <div className="page-header">
         <div>
-          <h1 id="page-title" tabIndex={-1}>Report requests</h1>
+          <PageTitle>Report requests</PageTitle>
           <p className="page-lede">{roleInfo(actor.role).summary}</p>
         </div>
         <div className="page-header__actions">
           <PermissionGate decision={createDecision}>
             <Button variant="primary" onClick={onCreate}>Create a request</Button>
           </PermissionGate>
-          {onTryAs && !createDecision.allowed && createDecision.mode === 'explain' && (
+          {onTryAs && createExplained && (
             <Button variant="quiet" size="sm" onClick={() => onTryAs('requester')}>Switch to Requester to try it</Button>
           )}
         </div>
@@ -123,7 +122,7 @@ export function RequestList({ requests, actor, onOpen, onCreate, onTryAs, demo =
             placeholder="All statuses"
             options={statusOrder.map((s) => ({ value: s, label: statusMeta[s].label }))}
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            onChange={(e) => setStatus(e.target.value as RequestStatus | '')}
           />
         </FilterBar>
 
@@ -142,20 +141,16 @@ export function RequestList({ requests, actor, onOpen, onCreate, onTryAs, demo =
       </div>
 
       {demo && (
-      <details className="demo-controls">
-        <summary>Demo controls: show other table states</summary>
-        <RadioGroup
-          legend="Table state"
-          inline
-          options={[
-            { value: 'ready', label: 'Loaded' },
-            { value: 'loading', label: 'Loading' },
-            { value: 'error', label: 'Failed to load' },
-          ]}
-          value={simulated}
-          onChange={(v) => setSimulated(v as TableState)}
-        />
-      </details>
+        <details className="demo-controls">
+          <summary>Demo controls: show other table states</summary>
+          <RadioGroup
+            legend="Table state"
+            inline
+            options={tableStateOptions}
+            value={simulated}
+            onChange={(v) => setSimulated(v as TableState)}
+          />
+        </details>
       )}
     </>
   );
