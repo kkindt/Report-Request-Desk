@@ -20,7 +20,7 @@ This project builds those pieces once, as a small system, and proves them in one
 | | |
 | --- | --- |
 | **Tokens** | Two layers (raw values, then roles), light and dark, with a test that fails the build if any contrast pair drops below 4.5:1 for text or 3:1 for controls and focus. |
-| **15 components** | Button, TextField and TextArea, Select, CheckboxGroup, RadioGroup, FormField, ErrorSummary, Alert, Toast, StatusBadge, EmptyState, Dialog, Tabs, Pagination, DataTable, Stepper, PermissionGate. |
+| **17 components** | Button, TextField (with TextArea), Select, CheckboxGroup, RadioGroup, FormField, ErrorSummary, Alert, Toast, StatusBadge, EmptyState, Dialog, Tabs, Pagination, DataTable, Stepper, PermissionGate. |
 | **5 patterns** | Filter bar with a live results count; form with validation and an error summary; approval workflow; permission-aware screens; empty, loading and error states for a table. |
 | **Demo app** | The Report Request Desk, with a role switcher standing in for sign-in. |
 | **Docs** | A Storybook page per component (when to use, when not to, keyboard table, accessibility notes, why it is built this way, live props), [Foundations](docs/foundations.md), the [accessibility statement](docs/accessibility-statement.md), and a [decisions log](docs/decisions.md). |
@@ -43,7 +43,7 @@ The full reasoning is in the [decisions log](docs/decisions.md). The ones that s
 | --- | --- |
 | Types | `npm run typecheck` |
 | Lint, including jsx-a11y rules | `npm run lint` |
-| 219 tests: component behavior and keyboard, token contrast in both themes, dependency direction | `npm test` |
+| 288 tests: component behavior and keyboard, token contrast in both themes, dependency direction | `npm test` |
 | axe on every story in light and dark (84 stories, 168 runs) | `npm run a11y -- dist/storybook` |
 | Browser checks: reflow at 390 px and 400% zoom, text spacing, target size, visible and unobscured focus, the four-role flow with no console errors, and screenshots in light, dark, 390 px, 400% zoom and forced colors | `npm run check:app` |
 | Everything, in order | `npm run check` |

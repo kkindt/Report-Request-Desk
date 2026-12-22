@@ -86,16 +86,19 @@ export function RequestList({ requests, actor, onOpen, onCreate, onTryAs, demo =
       </div>
 
       {demo && guideOpen && (
-        <Alert tone="info" title="New here? Try the whole flow in about two minutes" onDismiss={dismissGuide}>
-          <ol className="guide-steps">
-            <li>As <strong>Requester</strong>, create a request and submit it.</li>
-            <li>Switch to <strong>Reviewer</strong> in Settings, open it and send it for approval.</li>
-            <li>Switch to <strong>Admin</strong> and approve it, reject it, or return it for changes.</li>
-            <li>Switch to <strong>Viewer</strong> to see what a read-only role sees.</li>
-          </ol>
-          <p>
-            Locked buttons say why they are locked. Change role in <a href={href({ name: 'settings' })}>Settings</a>, where you can also turn on live mode.
-          </p>
+        <Alert tone="info" onDismiss={dismissGuide}>
+          <details className="guide">
+            <summary>New here? Try the whole flow in about two minutes</summary>
+            <ol className="guide-steps">
+              <li>As <strong>Requester</strong>, create a request and submit it.</li>
+              <li>Switch to <strong>Reviewer</strong> in Settings, open it and send it for approval.</li>
+              <li>Switch to <strong>Admin</strong> and approve it, reject it, or return it for changes.</li>
+              <li>Switch to <strong>Viewer</strong> to see what a read-only role sees.</li>
+            </ol>
+            <p>
+              Locked buttons say why they are locked. Change role in <a href={href({ name: 'settings' })}>Settings</a>, where you can also turn on live mode.
+            </p>
+          </details>
         </Alert>
       )}
 

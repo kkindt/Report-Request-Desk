@@ -383,6 +383,13 @@
   }
 }
 
+/* One line until opened, so the request list stays near the top of the page. */
+.guide summary {
+  min-height: var(--target-min);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
 .guide-steps {
   margin: var(--space-2) 0;
   padding-left: var(--space-5);
