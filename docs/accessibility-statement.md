@@ -2,7 +2,7 @@
 
 **Report Request Desk is built to WCAG 2.2 AA and checked as listed below.** Automated tools find only part of the problems, and **it has not been tested with assistive technology** (VoiceOver or NVDA). That pass is Kristopher’s to do; until it is done, every row below that depends on a screen reader says so.
 
-Last updated: 2026-12-15.
+Last updated: 2026-12-22.
 
 ## How it was checked
 
@@ -18,7 +18,7 @@ Each result names the layer that produced it.
 | **Manual keyboard** | Not done yet by a person. The browser checks walk the tab order by script. | Kristopher |
 | **Screen reader** | Not tested with assistive technology. | Kristopher |
 
-Result: on 2026-12-15, all 219 tests passed (behavior, token contrast and dependency-direction tests), axe found no violations on 84 stories in both themes (168 runs), and the browser checks found no problems.
+Result: on 2026-12-22, all 288 tests passed (behavior, token contrast and dependency-direction tests), axe found no violations on 84 stories in both themes (168 runs), and the browser checks found no problems.
 
 Limits worth knowing: jsdom does not do layout or real focus trapping, so dialog trapping relies on the browser’s native `showModal()`. Chromium’s forced-colors emulation applies the media query but not a real high-contrast palette, so the forced-colors screenshots are a rough check only.
 
@@ -26,7 +26,7 @@ Limits worth knowing: jsdom does not do layout or real focus trapping, so dialog
 
 | Criterion | Level | How the library meets it | How it was checked | Result |
 | --- | --- | --- | --- | --- |
-| 2.4.11 Focus Not Obscured (Minimum) | AA | The header is sticky only on screens at least 1024 px wide and 640 px tall. `scroll-padding-top` is set from the header height token. Dialogs are modal, so nothing behind them takes focus. | Browser checks: 31 tab stops on the request list, none covered by the header | Met (scripted walk only) |
+| 2.4.11 Focus Not Obscured (Minimum) | AA | The header is sticky only on screens at least 1024 px wide and 640 px tall. `scroll-padding-top` is set from the header height token. Dialogs are modal, so nothing behind them takes focus. | Browser checks: 36 tab stops on the request list, none covered by the header | Met (scripted walk only) |
 | 2.5.7 Dragging Movements | AA | Nothing in scope uses dragging. Drag and drop is out of scope. | Review | Met |
 | 2.5.8 Target Size (Minimum) | AA | Every control is at least 24 by 24 px; buttons, inputs, tabs and pagination are 44 px. Checkbox and radio rows are 44 px tall. Inline links in sentences are exempt. | Browser checks measure every control on four screens | Met |
 | 3.2.6 Consistent Help | A | The Help link sits in the same place in the header (last, after Settings) on every demo screen. | Screenshots | Met |

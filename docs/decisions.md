@@ -128,3 +128,11 @@ A refactor with no change to what the app or the library does. Repeated code now
 - `optionLabel` in the domain replaces three local lookups of an option's label. `toFormValues` and `fromFormValues` sit beside the form's values type, instead of one half in the editor screen and the other in the store.
 - `WorkflowAction` is defined once and `RequestAction` builds on it, so the transition table needs no non-null assertion. In `ApprovalFlow` each note rule carries its own "missing" message, and grouping locked actions by reason is a named function.
 - Removed CSS left over from the header role switcher and the Help-page live switch.
+
+## 2026-12-22: Count components by folder
+
+The docs now say 17 components, one per folder in `src/components/`, with TextArea counted as part of TextField. The earlier "15" counted rows in the brief, which did not match the list beside it.
+
+## 2026-12-22: The guided start opens on request
+
+The four-step guide on the request list is now one line that expands (a native `details`), still dismissible. Open by default, it pushed the first request below the fold on a laptop, so a first-time visitor saw instructions instead of the product.

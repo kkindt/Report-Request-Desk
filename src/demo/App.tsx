@@ -184,7 +184,8 @@ export function App() {
           {!live && (
             <>
               {' '}
-              <a href="storybook/">Component library (Storybook)</a>
+              <a href="storybook/">Component library (Storybook)</a>.{' '}
+              <a href="https://github.com/kkindt/Report-Request-Desk">Source code on GitHub</a>.
             </>
           )}
         </p>
